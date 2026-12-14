@@ -189,6 +189,27 @@ input:focus,select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 
 .meiLinha b{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
 .meiLinha .tr{display:block;height:4px;border-radius:2px;background:var(--ln);margin-top:12px;overflow:hidden}
 .meiLinha .tr i{display:block;height:100%;background:var(--grn);border-radius:2px}
+.meiLinha{cursor:default}
+.meiLinha label{margin:0;font-size:14px;font-weight:500;color:var(--gr)}
+.meiLinha .inp{display:flex;align-items:center;gap:8px;margin-top:8px}
+.meiLinha .inp span{font-size:20px;font-weight:600;color:var(--gr)}
+.meiLinha .inp input{font-size:24px;min-height:50px;padding:6px 12px}
+.meiLinha .rod{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.meiLinha .rod a{font-size:14px;font-weight:600;color:var(--navy);text-decoration:none;cursor:pointer;min-height:32px;display:flex;align-items:center}
+/* CT-e e recomendações */
+.cte{margin-top:6px;padding:16px;border:1px solid var(--ln);border-radius:14px}
+.cte .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cte .top span{font-size:14px;color:var(--gr)}
+.step{display:flex;align-items:center;border:1px solid var(--ln);border-radius:10px}
+.step button{width:44px;height:40px;border:0;background:none;font-size:22px;color:var(--navy);cursor:pointer}
+.step b{min-width:28px;text-align:center;font-size:17px;font-weight:600}
+.cte .val{display:block;font-size:32px;font-weight:600;letter-spacing:-.01em;margin-top:10px;font-variant-numeric:tabular-nums}
+.cte .val small{font-size:16px;font-weight:400;color:var(--gr)}
+.cte p{margin:4px 0 0;font-size:14px;color:var(--gr)}
+.rec{list-style:none;margin:18px 0 6px;padding:0}
+.rec li{position:relative;padding:7px 0 7px 18px;font-size:15px;line-height:1.4}
+.rec li::before{content:"";position:absolute;left:2px;top:15px;width:6px;height:6px;border-radius:50%;background:#b6bcc5}
+.rec li.r::before{background:var(--red)}.rec li.v::before{background:var(--grn)}
 .lista{margin-top:18px;border-top:1px solid var(--ln)}
 .lista button{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:0 4px;border:0;border-bottom:1px solid var(--ln);background:none;text-align:left;cursor:pointer;font-size:17px;font-weight:500}
 .lista button:active{background:var(--soft)}
@@ -237,7 +258,12 @@ details.mais>div{padding:0 4px 16px}
 <section id="s-inicio">
  <div class="foto" role="img" aria-label="Caminhão baú da Transportes Orestes"></div>
  <div class="ola"><small>TRANSPORTES ORESTES</small><h1>Olá, Adeildo</h1></div>
- <button class="meiLinha" data-go="mei"><span class="t"><span>Teto do MEI</span><b id="homeResta">Toque para preencher</b></span><span class="tr"><i id="homeBar" style="width:0"></i></span><span id="homeMei" style="display:block;margin-top:8px;font-size:13px"></span></button>
+ <div class="meiLinha">
+  <label for="homeFat">Faturado no ano (Teto do MEI)</label>
+  <div class="inp"><span>R$</span><input id="homeFat" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00"></div>
+  <span class="tr"><i id="homeBar" style="width:0"></i></span>
+  <div class="rod"><span id="homeMei" style="font-size:13px;color:var(--gr)"></span><a data-go="mei">Detalhes ›</a></div>
+ </div>
  <nav class="lista">
   <button data-go="frete"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4.5l3.5 4v3h-8"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><span class="tx">Esse frete vale?<small>Responda 3 perguntas</small></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   <button data-go="proposta"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="tx">Fazer proposta<small>Com a marca da empresa</small></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -262,7 +288,8 @@ details.mais>div{padding:0 4px 16px}
  </div>
  <div id="resultado" hidden aria-live="polite">
   <div class="res" id="res"></div>
-  <div id="resAviso"></div>
+  <div class="cte" id="cte"></div>
+  <ul class="rec" id="resAviso"></ul>
   <a class="btn w" id="resZap" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg> Enviar ao cliente pelo WhatsApp</a>
   <button class="btn p" id="resProp">Fazer proposta com esse valor</button>
   <details class="mais"><summary>Ver detalhes</summary><div id="detalhes"></div></details>
@@ -444,7 +471,8 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 
 
 // ---------- tela inicial ----------
-function home(){const fat=+S.fat||0,p=fat/TETO*100;$('homeBar').style.width=Math.min(100,p)+'%';$('homeBar').style.background=fat>TETO?'var(--red)':fat>TETO*.85?'var(--yel)':'var(--grn)';$('homeResta').textContent=fat?(fat<TETO?brl(TETO-fat)+' cabem':'Passou do limite'):'Toque para preencher';$('homeMei').textContent=fat?`${p.toFixed(0)}% do limite usado`:''}
+function home(){const fat=+S.fat||0,p=fat/TETO*100;if(document.activeElement!==$('homeFat'))$('homeFat').value=S.fat;$('homeBar').style.width=Math.min(100,p)+'%';$('homeBar').style.background=fat>TETO?'var(--red)':fat>TETO*.85?'var(--yel)':'var(--grn)';$('homeMei').innerHTML=fat?(fat<TETO?`<b style="color:var(--ink);font-weight:600">${brl(TETO-fat)}</b> ainda cabem · ${p.toFixed(0)}% usado`:'<span class="bad">Passou do limite</span>'):'Digite quanto já recebeu de fretes este ano'}
+$('homeFat').addEventListener('input',()=>{S.fat=$('homeFat').value;S.fatEm=Date.now();save();home()});
 
 // ---------- esse frete vale? ----------
 let passo=1;
@@ -476,16 +504,24 @@ function resultado(){
  $('res').innerHTML=`<div class="st"><i></i>${tit}</div><h3>${txt}</h3><b class="v">${big}</b>`;
  $('resZap').href=zap(msg);
  $('resProp').onclick=()=>{S.p.valor=String(propVal);save();location.hash='proposta'};
- // um único aviso extra, só quando importa
- let av='';
- if(val<c.tot)av=`<div class="aviso r"><b>Atenção:</b> esse valor não paga nem os seus gastos da viagem (${brl(c.tot)}).</div>`;
- else if(val<c.min)av=`<div class="aviso">Paga os gastos, mas sobra pouco: ${brl(val-c.tot)}.</div>`;
- const fat=+S.fat||0;if(fat&&fat+val>TETO)av+=`<div class="aviso r">Com esta viagem você passa do <b>teto do MEI</b>. Veja no botão Teto do MEI.</div>`;
- $('resAviso').innerHTML=av;
+ // valor por CT-e (a soma é sempre igual ao CIOT)
+ const n=Math.max(1,Math.floor(+S.nct||1)),base=Math.floor(propVal*100/n)/100,last=Math.round((propVal-base*(n-1))*100)/100;
+ $('cte').innerHTML=`<div class="top"><span>Quantos CT-es?</span><div class="step"><button data-n="-1" aria-label="Menos um CT-e">−</button><b>${n}</b><button data-n="1" aria-label="Mais um CT-e">+</button></div></div>
+  <b class="val">${brl(base)}<small> ${n>1?'por CT-e':'no CT-e'}</small></b>
+  <p>${n>1?(last!==base?`O último fica ${brl(last)}, para fechar. `:'')+`Soma: ${brl(propVal)}, igual ao CIOT.`:`Mesmo valor no CIOT e no MDF-e.`}</p>`;
+ // recomendações curtas
+ const fat=+S.fat||0,L=[];
+ if(cls==='r'){L.push(['r',`Peça ${brl(pede)}. Abaixo disso, quem contrata pode ser multado.`]);L.push(['',(1-r)<=.15?'A diferença é pequena: costuma resolver na conversa.':'Se não fechar, recusar pode sair mais barato.'])}
+ else if(cls==='a'){L.push(['','Pergunte se o pedágio é pago à parte.'])}
+ else L.push(['v','Pode fechar.']);
+ if(val<c.tot)L.push(['r',`Não paga os seus gastos da viagem (${brl(c.tot)}).`]);
+ else if(cls!=='r'&&val<c.min)L.push(['',`Paga os gastos, mas sobram só ${brl(val-c.tot)}.`]);
+ if(fat&&fat+propVal>TETO)L.push(['r','Com esta viagem você passa do teto do MEI.']);
+ L.push(['','Lance o valor recebido de verdade, em Pix ou dinheiro.']);
+ $('resAviso').innerHTML=L.map(([k,t])=>`<li class="${k}">${t}</li>`).join('');
  // detalhes
  const a=min,seu=c.min,just=up(Math.max(seu,a*1.08),10),neg=up(just*1.12,50);
  OPTS=[['Mínimo da lei',up(a,10)],['Justo para você',just],['Para negociar',neg]];
- const n=Math.max(1,Math.floor(+S.nct||1)),base=Math.floor(val*100/n)/100,last=Math.round((val-base*(n-1))*100)/100;
  $('detalhes').innerHTML=`
   <div class="lin"><span>Mínimo da ANTT</span><b>${brl(a)}</b></div>
   <div class="lin"><span>Oferecido</span><b>${brl(val)}</b></div>
@@ -498,13 +534,10 @@ function resultado(){
   <div class="lin t"><span>Gasto total</span><span>${brl(c.tot)}</span></div>
   <div class="lin t"><span>Seu mínimo (gasto + lucro)</span><span>${brl(seu)}</span></div>
   ${val<just?`<h4>Valores para responder ao cliente</h4>${OPTS.map(([t,x],i)=>`<div class="opt"><div><span>${t}</span><b>${brl(x)}</b></div><button data-use="${i}">Usar na proposta</button></div>`).join('')}`:''}
-  <h4>Vai emitir quantos CT-es?</h4>
-  <input id="nct" type="number" inputmode="numeric" min="1" value="${esc(n)}">
-  ${n>1?`<p>Cada CT-e: <b>${brl(base)}</b>${last!==base?` (o último ${brl(last)})`:''}. A soma fica igual ao CIOT: <span class="ok">${brl(val)}</span>.</p>`:''}
   <p class="note">Lance nos CT-es, no CIOT e no MDF-e o valor que vai receber de verdade. Não existe valor máximo de frete: a ANTT só fixa o mínimo.</p>`;
 }
 $('detalhes').addEventListener('click',e=>{const u=e.target.dataset.use;if(u!=null){S.p.valor=String(OPTS[+u][1]);save();location.hash='proposta'}});
-$('detalhes').addEventListener('change',e=>{if(e.target.id==='nct'){S.nct=e.target.value;save();resultado();$('detalhes').parentElement.open=true}});
+$('cte').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;S.nct=Math.max(1,Math.min(50,(Math.floor(+S.nct||1))+(+b.dataset.n)));save();resultado()});
 
 $('km').addEventListener('input',()=>{S.km=$('km').value;save();podeIr()});
 $('val').addEventListener('input',()=>{S.v=$('val').value;save();podeIr()});
