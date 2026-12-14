@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frete mínimo</title>
+<meta name="claude:search" content="Calculadora de frete mínimo da ANTT em três passos, com semáforo e sugestões quando o frete fica abaixo ou acima do mínimo. Aba avançada com o custo real do caminhão, dois mínimos lado a lado, contraproposta em três valores e gerador de proposta comercial com a marca da transportadora, em azul-marinho e amarelo, para baixar como imagem.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#22344d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Frete mínimo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--red:#e4002b;--yel:#f2b705;--grn:light-dark(#0a7a3d,#2fbf6e);--gr:light-dark(#666,#9a9a9a);--ln:light-dark(#d9d9d9,#2c2c2c);--soft:light-dark(#f3f3f3,#191919);--navy:#22344d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:0 18px 48px}
+h1{font-stretch:112%;font-weight:800;font-size:32px;line-height:1.05;margin:0}
+input,button,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;font-size:28px;font-weight:700;padding:10px 14px;border:2px solid var(--ink);background:var(--bg);border-radius:0;min-height:60px;font-variant-numeric:tabular-nums}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-top:10px solid var(--ink);padding:22px 0 0}
+header p{margin:6px 0 0;color:var(--gr);font-size:15px}
+nav{display:flex;margin-top:18px;border-bottom:2px solid var(--ink);position:sticky;top:0;background:var(--bg);z-index:5}
+nav button{flex:1;min-height:52px;border:0;border-bottom:5px solid transparent;background:none;font-weight:800;font-size:17px;font-stretch:108%;cursor:pointer}
+nav button[aria-selected=true]{border-bottom-color:var(--red)}
+[hidden]{display:none!important}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;margin-top:26px}
+.n{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:20px}
+.step label,.step .q{display:block;font-size:19px;font-weight:700;margin:8px 0 10px;font-stretch:108%}
+.trucks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.trucks button{min-height:64px;border:2px solid var(--ln);background:var(--bg);text-align:left;padding:8px 12px;cursor:pointer;line-height:1.2}
+.trucks button b{display:block;font-size:17px}
+.trucks button span{font-size:13px;color:var(--gr)}
+.trucks button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.trucks button[aria-pressed=true] span{color:inherit;opacity:.75}
+</style>
+<main>
+<header><h1>Frete mínimo</h1><p>Transportes Orestes · tabela ANTT, carga geral</p></header>
+<nav role="tablist">
+ <button role="tab" aria-selected="true" data-t="simples">Simples</button>
+ <button role="tab" aria-selected="false" data-t="avancado">Avançado</button>
+ <button role="tab" aria-selected="false" data-t="mei">Teto MEI</button>
+</nav>
+
+<div id="passos">
+<div class="step"><div class="n">1</div><div>
+ <label for="km">Quantos km tem a viagem?</label>
+ <input id="km" type="number" inputmode="decimal" min="0" placeholder="ex.: 380">
+</div></div>
+<div class="step"><div class="n">2</div><div>
+ <div class="q" id="tq">Qual caminhão?</div>
+ <div class="trucks" role="group" aria-labelledby="tq" id="trucks"></div>
+</div></div>
+<div class="step"><div class="n">3</div><div>
+ <label for="val">Quanto vão pagar pela viagem?</label>
+ <input id="val" type="number" inputmode="decimal" min="0" step="0.01" placeholder="R$">
+</div></div>
+</div>
+
+<style>
+.res{margin-top:30px;border:3px solid var(--ink)}
+.light{display:flex;align-items:center;gap:14px;padding:18px;color:#fff;background:var(--gr)}
+.light.v{background:var(--grn)}.light.a{background:var(--yel);color:#111}.light.r{background:var(--red)}
+.dot{flex:none;width:28px;height:28px;border-radius:50%;background:currentColor;opacity:.9}
+.light strong{display:block;font-size:24px;line-height:1.1;font-stretch:112%}
+.light span{font-size:15px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--ln)}
+.nums div{padding:12px 14px;border-right:1px solid var(--ln)}
+.nums div:last-child{border-right:0}
+.nums span{display:block;font-size:13px;color:var(--gr)}
+.nums b{font-size:clamp(17px,4.6vw,24px);font-stretch:108%;font-variant-numeric:tabular-nums}
+.meter{position:relative;height:14px;margin:18px 14px 6px;background:linear-gradient(90deg,var(--red) 0 40%,var(--yel) 40% 48%,var(--grn) 48% 100%)}
+.meter i{position:absolute;top:-7px;width:4px;height:28px;background:var(--ink);transform:translateX(-2px)}
+.mlab{display:flex;justify-content:space-between;font-size:12px;color:var(--gr);margin:0 14px}
+.tips{padding:6px 16px 16px}
+.tips h3,.adv h3{font-size:17px;margin:14px 0 6px}
+.tips ul{margin:0;padding-left:20px}
+.tips li{margin:6px 0}
+.msg{white-space:pre-wrap;background:var(--soft);padding:12px;font-size:15px;margin-top:8px}
+.btn{min-height:44px;margin-top:8px;border:2px solid var(--ink);background:var(--bg);font-weight:700;padding:0 14px;cursor:pointer;font-size:16px}
+.btn.p{background:var(--ink);color:var(--bg)}
+.mais{margin-top:14px;padding-top:12px;border-top:1px solid var(--ln)}
+.mais label,.adv label{font-size:15px;font-weight:600;display:block;margin:10px 0 6px}
+.mais input,.adv input,.adv select,.adv textarea{font-size:20px;min-height:48px}
+.ok{color:var(--grn);font-weight:700}.bad{color:var(--red);font-weight:700}
+details{margin-top:28px;font-size:14px;color:var(--gr)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:4px 6px;border-bottom:1px solid var(--ln);text-align:right}
+td:first-child,th:first-child{text-align:left}
+td input{font-size:15px!important;min-height:36px!important;padding:4px 6px;border-width:1px;text-align:right}
+</style>
+<section id="simples">
+<div class="res" aria-live="polite">
+ <div class="light" id="light"><div class="dot"></div><div><strong id="lt">Preencha a distância</strong><span id="ls">e escolha o caminhão</span></div></div>
+ <div class="nums">
+  <div><span>Frete mínimo</span><b id="nMin">—</b></div>
+  <div><span>Oferecido</span><b id="nVal">—</b></div>
+  <div><span>Diferença</span><b id="nDif">—</b></div>
+ </div>
+ <div id="meterBox" hidden><div class="meter"><i id="mk"></i></div><div class="mlab"><span>abaixo</span><span>mínimo</span><span>bem acima</span></div></div>
+ <div class="tips" id="tips"></div>
+</div>
+</section>
+
+<style>
+.adv{margin-top:30px}
+.sec{border-top:6px solid var(--ink);padding-top:12px;margin-top:30px}
+.sec>h2{font-size:24px;font-stretch:112%;margin:0 0 4px;line-height:1.1}
+.sec>p.note{margin:0 0 6px}
+.note{font-size:14px;color:var(--gr)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.chk{display:flex!important;gap:10px;align-items:center;min-height:44px;font-size:16px!important}
+.chk input{width:24px;min-height:24px;height:24px}
+.cost{margin-top:12px;font-size:15px}
+.cost div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--ln);font-variant-numeric:tabular-nums}
+.cost div:last-child{font-weight:800;border-bottom:2px solid var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.box{border:2px solid var(--ln);padding:12px}
+.box.win{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.box span{font-size:13px;opacity:.75;display:block}
+.box b{font-size:clamp(22px,6vw,30px);font-stretch:112%;font-variant-numeric:tabular-nums;display:block;line-height:1.15}
+.box small{font-size:13px;opacity:.8}
+.verdict{margin-top:10px;padding:12px 14px;background:var(--soft);border-left:6px solid var(--ink);font-size:16px}
+.verdict.r{border-left-color:var(--red)}.verdict.v{border-left-color:var(--grn)}.verdict.a{border-left-color:var(--yel)}
+.opt{border:2px solid var(--ln);padding:12px;display:flex;flex-direction:column}
+.opt.rec{border-color:var(--ink);box-shadow:inset 0 6px 0 var(--yel)}
+.opt span{font-size:13px;color:var(--gr)}
+.opt b{font-size:26px;font-stretch:112%;font-variant-numeric:tabular-nums;display:block}
+.opt p{font-size:14px;margin:6px 0;flex:1}
+.opt .btn{width:100%}
+</style>
+<section id="avancado" class="adv" hidden>
+ <p class="note">A distância, o caminhão e o valor oferecido são os mesmos das perguntas acima.</p>
+
+ <div class="sec">
+  <h2>Quanto custa rodar</h2>
+  <p class="note">Valores de exemplo: troque pelos do seu caminhão. Ficam salvos neste aparelho.</p>
+  <div class="g2">
+   <div><label for="cDiesel">Diesel (R$ por litro)</label><input id="cDiesel" type="number" step="0.01" inputmode="decimal"></div>
+   <div><label for="cCons">Consumo (km por litro)</label><input id="cCons" type="number" step="0.1" inputmode="decimal"></div>
+   <div><label for="cMan">Manutenção e pneus (R$/km)</label><input id="cMan" type="number" step="0.01" inputmode="decimal"></div>
+   <div><label for="cLuc">Lucro que você quer (R$/km)</label><input id="cLuc" type="number" step="0.05" inputmode="decimal"></div>
+   <div><label for="cPed">Pedágios da viagem (R$)</label><input id="cPed" type="number" step="0.01" inputmode="decimal"></div>
+   <div><label for="cOut">Outros (comida, ajudante, R$)</label><input id="cOut" type="number" step="0.01" inputmode="decimal"></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="cVolta"> Vou voltar vazio (conta os km de volta no custo)</label>
+  <div class="cost" id="cost"></div>
+ </div>
+
+ <div class="sec">
+  <h2>Os dois mínimos</h2>
+  <p class="note">O da lei protege o cliente de multa. O seu protege o seu bolso. Vale o maior.</p>
+  <div class="two" id="two"></div>
+  <div id="verdict"></div>
+ </div>
+
+ <div class="sec">
+  <h2>Contraproposta</h2>
+  <p class="note">Três valores para responder ao cliente. Toque em um para usá-lo na proposta.</p>
+  <div class="g3" id="opts" style="margin-top:12px"></div>
+ </div>
+
+ <div class="sec">
+  <h2>Proposta para o cliente</h2>
+  <div class="g2">
+   <div><label for="pNum">Nº da proposta</label><input id="pNum" inputmode="numeric"></div>
+   <div><label for="pCli">Cliente</label><input id="pCli" placeholder="Nome do cliente"></div>
+   <div><label for="pData">Data da coleta</label><input id="pData" type="date"></div>
+   <div><label for="pOri">Origem</label><input id="pOri" placeholder="Cidade"></div>
+   <div><label for="pDes">Destino</label><input id="pDes" placeholder="Cidade"></div>
+   <div><label for="pCarga">Carga</label><input id="pCarga" placeholder="ex.: móveis, 1.800 kg"></div>
+   <div><label for="pValor">Valor do frete (R$)</label><input id="pValor" type="number" step="0.01" inputmode="decimal"></div>
+   <div><label for="pPag">Pagamento</label><select id="pPag"><option>Pix ou dinheiro na entrega</option><option>Pix antecipado</option><option>50% na coleta, 50% na entrega</option><option>Boleto 7 dias</option></select></div>
+   <div><label for="pVal">Validade da proposta</label><select id="pVal"><option value="3">3 dias</option><option value="7">7 dias</option><option value="15">15 dias</option></select></div>
+  </div>
+  <label for="pObs">Observação (opcional)</label><input id="pObs" placeholder="ex.: carga paletizada, acesso por rampa">
+  <label class="chk"><input type="checkbox" id="pPedInc"> Pedágio incluso no valor</label>
+  <label class="chk"><input type="checkbox" id="pSeg" checked> Mencionar CT-e e MDF-e emitidos</label>
+ </div>
+</section>
+
+<style>
+.thermo{position:relative;height:34px;margin:30px 0 6px;border:2px solid var(--ink);background:linear-gradient(90deg,light-dark(#e6f2ea,#13261b) 0 65.38%,light-dark(#fdf3d6,#2b2410) 65.38% 76.92%,light-dark(#fbe1e6,#2e1117) 76.92% 92.31%,light-dark(#f6c9d1,#3d0f18) 92.31% 100%)}
+.thermo .f{position:absolute;inset:0 auto 0 0;background:var(--grn)}
+.thermo .f.a{background:var(--yel)}.thermo .f.r{background:var(--red)}
+.thermo .t{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,var(--ink) 0 4px,transparent 4px 9px);opacity:.55}
+.thermo .m{position:absolute;top:-8px;bottom:-8px;width:2px;background:var(--ink)}
+.thermo .m span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap;margin-bottom:2px}
+.tlab{display:flex;justify-content:space-between;font-size:12px;color:var(--gr)}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--gr);margin-top:8px}
+.leg i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;border:1px solid var(--ink)}
+.nums.m4{grid-template-columns:repeat(2,minmax(0,1fr));border:2px solid var(--ink);border-bottom-width:2px;margin-top:16px}
+.nums.m4 div:nth-child(2){border-right:0}
+.nums.m4 div:nth-child(-n+2){border-bottom:1px solid var(--ln)}
+</style>
+<section id="mei" class="adv" hidden>
+ <div class="sec" style="margin-top:0">
+  <h2>Termômetro do teto do MEI</h2>
+  <p class="note">MEI caminhoneiro pode faturar até <b>R$ 251.600,00</b> por ano (LC 188/2021). Digite o total que você já recebeu de fretes este ano, somando os CT-es emitidos.</p>
+  <label for="meiFat">Quanto você já faturou em <span id="meiAno"></span>? (R$)</label>
+  <input id="meiFat" type="number" inputmode="decimal" min="0" step="0.01" placeholder="R$">
+  <p class="note" id="meiQuando"></p>
+  <div class="light" id="meiLight" style="margin-top:18px"><div class="dot"></div><div><strong id="meiLt">Digite o faturamento</strong><span id="meiLs">para ver quanto ainda cabe no ano</span></div></div>
+  <div class="thermo" id="thermo" role="img"><div class="f" id="thF"></div><div class="t" id="thT"></div></div>
+  <div class="tlab"><span>R$ 0</span><span>130% do teto</span></div>
+  <div class="leg"><span><i style="background:var(--grn)"></i>Já faturado</span><span><i style="background:repeating-linear-gradient(45deg,var(--ink) 0 4px,transparent 4px 9px)"></i>Esta viagem</span></div>
+  <div class="nums m4">
+   <div><span>Já usado do teto</span><b id="meiPct">—</b></div>
+   <div><span>Ainda cabe no ano</span><b id="meiResta">—</b></div>
+   <div><span id="meiMedL">Média por mês até dezembro</span><b id="meiMed">—</b></div>
+   <div><span>No ritmo atual, fecha o ano em</span><b id="meiProj">—</b></div>
+  </div>
+  <div id="meiAviso"></div>
+ </div>
+
+ <div class="sec">
+  <h2>Esta viagem ainda cabe?</h2>
+  <p class="note">É o mesmo valor do passo 3 das outras abas.</p>
+  <label for="meiVal">Valor da viagem (R$)</label>
+  <input id="meiVal" type="number" inputmode="decimal" min="0" step="0.01" placeholder="R$">
+  <div id="meiSim"></div>
+ </div>
+
+ <div class="sec">
+  <h2>Como funciona o teto</h2>
+  <ul class="note" style="padding-left:20px;margin:0">
+   <li><b>Até 85%:</b> folga confortável.</li>
+   <li><b>De 85% a 100%:</b> atenção. Dê preferência aos fretes que pagam mais por km.</li>
+   <li><b>De 100% a 120%:</b> paga DAS complementar sobre o excesso e passa a ser ME no ano seguinte.</li>
+   <li><b>Acima de 120%:</b> o desenquadramento retroage ao início do ano. Fale com o contador antes.</li>
+   <li>O valor lançado nos CT-es, no CIOT e no MDF-e deve ser sempre o valor realmente recebido. Nunca diminua o valor dos documentos para caber no teto.</li>
+  </ul>
+ </div>
+</section>
+
+<style>
+.pv{margin-top:20px}
+#card{width:100%;max-width:595px;margin:0 auto;background:#fff;color:#1c2633;font-family:Montserrat,Arial,sans-serif;font-size:13px;line-height:1.45;border:1px solid #d8dde4}
+#card .hd{background:#22344d;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px clamp(16px,4.5vw,30px);border-bottom:4px solid #f6b80f}
+#card .wm{font-weight:900;font-size:clamp(18px,5vw,24px);line-height:1;letter-spacing:.02em;color:#f6b80f}
+#card .wm small{display:block;font-weight:600;font-size:clamp(8px,2.2vw,10px);letter-spacing:.18em;color:#fff;margin-top:5px;white-space:nowrap}
+#card .hn{text-align:right;font-size:11px;line-height:1.5;color:#c9d3df}
+#card .hn b{display:block;font-size:14px;color:#fff;letter-spacing:.06em}
+#card .ph{position:relative;aspect-ratio:3/2;overflow:hidden}
+#card .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block}
+#card .rt{padding:12px clamp(16px,4.5vw,30px);background:#22344d;color:#fff;font-weight:800;font-size:clamp(17px,4.6vw,22px);line-height:1.2;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#card .rt i{font-style:normal;color:#f6b80f}
+#card .bd{padding:18px clamp(16px,4.5vw,30px) 8px}
+#card .lbl{font-size:9.5px;font-weight:700;letter-spacing:.16em;color:#6b7686;text-transform:uppercase}
+#card .to{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #e3e7ec}
+#card .to b{font-size:15px;display:block;color:#22344d}
+#card table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.5px}
+#card th,#card td{text-align:left;padding:7px 0;border-bottom:1px solid #e3e7ec;vertical-align:top}
+#card th{width:36%;font-weight:600;color:#6b7686}
+#card td{font-weight:600;color:#1c2633;text-align:right}
+#card .tot{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#22344d;color:#fff;padding:14px 16px;border-left:6px solid #f6b80f}
+#card .tot small{font-size:10px;letter-spacing:.16em;font-weight:700;color:#c9d3df;display:block}
+#card .tot b{font-size:clamp(24px,7vw,32px);font-weight:900;line-height:1.05}
+#card .tot span{font-size:11px;color:#c9d3df;text-align:right}
+#card .cd{margin-top:14px}
+#card .cd ul{margin:6px 0 0;padding-left:16px;font-size:12px;color:#3a4656}
+#card .cd li{margin:3px 0}
+#card .sg{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:22px;flex-wrap:wrap}
+#card .sg div{flex:1 1 200px;border-top:1px solid #1c2633;padding-top:5px;font-size:11px;color:#3a4656}
+#card .sg div b{display:block;font-size:12px;color:#1c2633}
+#card .ft{margin-top:16px;background:#f3f5f8;padding:12px clamp(16px,4.5vw,30px);display:flex;flex-wrap:wrap;gap:4px 18px;font-size:11px;color:#3a4656;border-top:3px solid #22344d}
+#card .ft span{display:flex;gap:6px;align-items:center}
+#card .ft svg{flex:none}
+.pvBtns{display:flex;gap:8px;flex-wrap:wrap;max-width:595px;margin:12px auto 0}
+.pvBtns .btn{flex:1 1 200px}
+#pvImg{max-width:595px;margin:12px auto 0}
+#pvImg img{width:100%;display:block;border:1px solid var(--ln)}
+</style>
+<div class="pv" id="pvBox" hidden>
+ <div id="card">
+  <div class="hd">
+   <div class="wm">TRANSPORTES ORESTES<small>TRANSPORTE RODOVIÁRIO DE CARGAS</small></div>
+   <div class="hn"><b>PROPOSTA DE FRETE</b>Nº <span id="cNum"></span> · <span id="cEm"></span></div>
+  </div>
+  <div class="ph"><img src="caminhao.jpg" alt="Caminhão baú da Transportes Orestes"></div><div class="rt"><span id="cOri">Origem</span><i>→</i><span id="cDes">Destino</span></div>
+  <div class="bd">
+   <div class="to">
+    <div><div class="lbl">Cliente</div><b id="cCli">—</b></div>
+    <div style="text-align:right"><div class="lbl">Validade</div><b id="cValid">—</b></div>
+   </div>
+   <table>
+    <tr><th>Distância</th><td id="cKm">—</td></tr>
+    <tr><th>Data da coleta</th><td id="cData">—</td></tr>
+    <tr><th>Carga</th><td id="cCarga">—</td></tr>
+    <tr><th>Veículo</th><td id="cVei">—</td></tr>
+    <tr><th>Pagamento</th><td id="cPag">—</td></tr>
+   </table>
+   <div class="tot"><div><small>VALOR TOTAL DO FRETE</small><b id="cValor">R$ 0,00</b></div><span id="cPedT"></span></div>
+   <div class="cd"><div class="lbl">Condições</div><ul id="cIncl"></ul></div>
+   <div class="sg">
+    <div><b>Transportes Orestes</b>Adeildo Feliciano Orestes Brasil · CNPJ 40.538.177/0001-60</div>
+    <div><b>De acordo do cliente</b>Nome e data</div>
+   </div>
+  </div>
+  <div class="ft">
+   <span><svg width="13" height="13" viewBox="0 0 24 24" fill="#22344d"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>(51) 9 9924 4180</span>
+   <span><svg width="13" height="13" viewBox="0 0 24 24" fill="#22344d"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg>transportesorestes1@gmail.com</span>
+   <span><svg width="13" height="13" viewBox="0 0 24 24" fill="#22344d"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>R. Ver. Antônio Rodrigues da Rosa, 260 · São Jorge, Portão/RS</span>
+  </div>
+ </div>
+ <div class="pvBtns">
+  <button class="btn p" id="pImg">Baixar imagem da proposta</button>
+  <button class="btn" id="pTxt">Copiar texto para WhatsApp</button>
+ </div>
+ <p class="note" id="pNote" style="text-align:center" aria-live="polite"></p>
+ <div id="pvImg"></div>
+</div>
+
+<div>
+<details>
+ <summary>Ver ou ajustar a tabela da ANTT</summary>
+ <table><thead><tr><th>Eixos</th><th>R$/km</th><th>Carga e descarga</th></tr></thead><tbody id="tab"></tbody></table>
+ <p>R$/km da Portaria SUROC nº 22/2026 (em vigor desde 30/09/2026); carga e descarga da Resolução 6.084/2026. Quando a ANTT reajustar, troque aqui. O piso vale para frete de lotação; em carga fracionada, use como referência de preço.</p>
+ <button class="btn" id="rst">Voltar aos valores originais</button>
+</details>
+</div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const brl=v=>(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const up=(v,s)=>Math.ceil(v/s)*s;
+const TRUCKS=[['2','Toco / 3/4','2 eixos'],['3','Truck','3 eixos'],['4','Bitruck','4 eixos'],['5','Carreta','5 eixos'],['6','Carreta LS','6 eixos'],['7','Bitrem','7 eixos'],['9','Rodotrem','9 eixos']];
+const DEF={2:[4.0738,451.84],3:[5.2177,541.86],4:[5.9180,588.86],5:[6.8284,657.56],6:[7.5347,671.93],7:[8.2727,831.66],9:[9.4114,903.32]};
+const TETO=251600;
+const C0={diesel:6.5,cons:4.5,man:0.6,luc:1,ped:0,out:0,volta:true};
+const P0={num:'',obs:'',cli:'',data:'',ori:'',des:'',carga:'',valor:'',pag:'Pix ou dinheiro na entrega',val:'3',pedInc:false,seg:true};
+let S={e:'2',coef:JSON.parse(JSON.stringify(DEF)),fat:'',nct:1,km:'',v:'',tab:'simples',c:{...C0},p:{...P0}};
+try{const s=JSON.parse(localStorage.getItem('frete-minimo-v3'))||JSON.parse(localStorage.getItem('frete-minimo-v2'));if(s&&s.coef)S={...S,...s,c:{...C0,...(s.c||{})},p:{...P0,...(s.p||{})}}}catch(e){}
+const save=()=>{try{localStorage.setItem('frete-minimo-v3',JSON.stringify(S))}catch(e){}};
+const tName=()=>TRUCKS.find(t=>t[0]==S.e)[1];
+
+function trucks(){$('trucks').innerHTML=TRUCKS.map(([e,n,s])=>`<button data-e="${e}" aria-pressed="${e==S.e}"><b>${n}</b><span>${s}</span></button>`).join('')}
+function tab(){$('tab').innerHTML=Object.entries(S.coef).map(([e,[a,b]])=>`<tr><td>${e}</td><td><input type="number" step="0.0001" data-e="${e}" data-j="0" value="${a}" aria-label="R$/km ${e} eixos"></td><td><input type="number" step="0.01" data-e="${e}" data-j="1" value="${b}" aria-label="Carga e descarga ${e} eixos"></td></tr>`).join('')}
+function light(c,t,s){$('light').className='light '+c;$('lt').textContent=t;$('ls').textContent=s}
+const antt=km=>{const[ccd,cc]=S.coef[S.e];return km?km*ccd+cc:0};
+function custo(km){const c=S.c,kmT=km*(c.volta?2:1),dsl=kmT/(+c.cons||1)*(+c.diesel||0),man=kmT*(+c.man||0),luc=km*(+c.luc||0),tot=dsl+man+(+c.ped||0)+(+c.out||0);return{kmT,dsl,man,luc,tot,min:tot+luc}}
+
+function simples(){
+ const km=+S.km||0,val=+S.v||0,[ccd,cc]=S.coef[S.e],min=antt(km),tn=tName();
+ $('nMin').textContent=km?brl(min):'—';$('nVal').textContent=val?brl(val):'—';
+ const tips=$('tips');
+ if(!km){light('','Preencha a distância','e escolha o caminhão');$('nDif').textContent='—';$('meterBox').hidden=true;tips.innerHTML='';return}
+ if(!val){light('','Mínimo: '+brl(min),'Agora digite quanto vão pagar');$('nDif').textContent='—';$('meterBox').hidden=true;
+  tips.innerHTML=`<h3>Como chegou nesse valor</h3><ul><li>${km.toLocaleString('pt-BR')} km × ${ccd.toLocaleString('pt-BR',{minimumFractionDigits:4})} por km = ${brl(km*ccd)}</li><li>+ ${brl(cc)} de carga e descarga (${tn})</li><li>Pedágio não entra no mínimo: é cobrado à parte.</li></ul>`;return}
+ const d=val-min,r=val/min;
+ $('nDif').textContent=(d>=0?'+':'−')+brl(Math.abs(d));$('nDif').className=d<0?'bad':'ok';
+ $('meterBox').hidden=false;$('mk').style.left=Math.max(1,Math.min(99,(r<1?r*40:r<1.1?40+(r-1)*80:48+(Math.min(r,2)-1.1)/.9*52)))+'%';
+ let h='';
+ if(r<0.999){
+  const p=(1-r)*100;
+  light('r','Abaixo do mínimo',`Faltam ${brl(-d)} (${p.toFixed(0)}% a menos)`);
+  h=`<h3>O que isso significa</h3><ul>
+  <li>Com esse valor a viagem não fecha o piso da ANTT, e o CIOT pode não ser aceito.</li>
+  <li>Quem responde é <b>quem contrata</b>: pode levar multa e ter que te indenizar pela diferença. Vale explicar isso ao cliente, porque também protege ele.</li>
+  <li>Não lance nos documentos um valor diferente do que você realmente recebeu.</li></ul>
+  <h3>O que você pode fazer</h3><ul>
+  <li><b>Pedir o mínimo:</b> ${brl(Math.ceil(min))}. Mensagem pronta abaixo.</li>
+  ${p<=15?'<li>A diferença é pequena: costuma resolver na conversa.</li>':'<li>A diferença é grande: se o cliente não aceitar, provavelmente a viagem não compensa.</li>'}
+  <li><b>Juntar carga:</b> se for carga fracionada (várias notas de clientes diferentes), some os valores de todos no mesmo trajeto. Os ${brl(min)} são o mínimo da viagem inteira, não de cada nota.</li>
+  <li><b>Recusar</b> se não houver acordo: ficar parado às vezes custa menos que rodar no prejuízo.</li>
+  <li>Na aba <b>Avançado</b> você vê o seu custo real e monta uma contraproposta.</li></ul>
+  <div class="msg" id="msgTxt">${esc(`Olá! Para essa viagem de ${km.toLocaleString('pt-BR')} km com ${tn.toLowerCase()} (${S.e} eixos), o frete mínimo da tabela da ANTT é ${brl(min)}. Consigo fazer por ${brl(Math.ceil(min))}. Fechamos? Transportes Orestes`)}</div>
+  <button class="btn" data-copy="msgTxt">Copiar mensagem</button>`;
+ } else if(r<1.1){
+  light('a','No limite','Até 10% acima do mínimo');
+  h=`<h3>O que isso significa</h3><ul><li>Está dentro da lei, mas com margem pequena.</li><li>O mínimo da ANTT cobre o custo médio do caminhão, não o seu lucro. Se a estrada tiver muito pedágio ou você voltar vazio, pode não compensar.</li></ul>
+  <h3>Dica</h3><ul><li>Pergunte se o pedágio é pago à parte. Ele não entra no mínimo.</li><li>Confira na aba <b>Avançado</b> se o valor cobre o seu custo real.</li></ul>`;
+ } else if(r<1.6){
+  light('v','Bom frete',`${((r-1)*100).toFixed(0)}% acima do mínimo`);
+  h=`<h3>Tudo certo</h3><ul><li>Valor acima do mínimo, pode fechar.</li><li>Lance nos CT-es e no CIOT o valor combinado, ${brl(val)}.</li></ul>`;
+ } else {
+  light('v','Muito acima do mínimo',`${((r-1)*100).toFixed(0)}% acima`);
+  h=`<h3>Pode ficar tranquilo</h3><ul><li><b>Não existe valor máximo de frete.</b> A ANTT só fixa o mínimo, então cobrar bem acima é permitido.</li>
+  <li>Lance nos CT-es e no CIOT o valor real, ${brl(val)}, e não o mínimo. Se a soma dos CT-es for diferente do CIOT, isso aparece no cruzamento da fiscalização.</li>
+  <li>Se forem várias notas, divida o valor entre elas, mas sem mudar o total.</li>
+  <li>O único cuidado é com o <b>teto do MEI</b> (${brl(TETO)} por ano). Confira abaixo se ainda cabe.</li></ul>`;
+ }
+ const n=Math.max(1,Math.floor(+S.nct||1)),base=Math.floor(val*100/n)/100,last=Math.round((val-base*(n-1))*100)/100;
+ const fat=+S.fat||0,after=fat+val;
+ h+=`<div class="mais"><label for="nct">Vai emitir quantos CT-es?</label><input id="nct" type="number" inputmode="numeric" min="1" value="${esc(n)}">
+ ${n>1?`<p>Cada CT-e: <b>${brl(base)}</b>${last!==base?` (o último ${brl(last)}, para fechar o total)`:''}. Total igual ao CIOT: <span class="ok">${brl(val)}</span></p>`:''}
+ <label for="fat">Quanto você já faturou este ano? (opcional)</label><input id="fat" type="number" inputmode="decimal" min="0" step="0.01" placeholder="R$" value="${esc(S.fat)}">
+ ${fat?`<p>${after>TETO*1.2?`<span class="bad">Com esta viagem você passa de ${brl(TETO*1.2)} (teto + 20%).</span> Nesse caso o desenquadramento volta ao início do ano: fale com o contador antes de fechar.`:after>TETO?`<span class="bad">Com esta viagem você passa do teto do MEI.</span> Até 20% acima, paga um DAS complementar e vira ME no ano seguinte. Converse com o contador.`:after>TETO*.85?`<span class="bad">Atenção:</span> depois desta viagem você estará em ${(after/TETO*100).toFixed(0)}% do teto. Ainda cabem ${brl(TETO-after)}: dê preferência aos fretes que pagam mais por km.`:`<span class="ok">Cabe tranquilo.</span> Depois desta viagem ainda sobram ${brl(TETO-after)} no ano.`}</p>`:''}</div>`;
+ const f=document.activeElement&&document.activeElement.id;
+ tips.innerHTML=h;
+ if(f==='nct'||f==='fat'){const el=$(f);el.focus();const L=el.value.length;try{el.setSelectionRange(L,L)}catch(e){}}
+}
+
+let OPTS=[];
+function avancado(){
+ const km=+S.km||0,val=+S.v||0,a=antt(km),c=custo(km),seu=c.min,vale=Math.max(a,seu);
+ $('cost').innerHTML=km?[
+  [`Diesel (${c.kmT.toLocaleString('pt-BR')} km${S.c.volta?', ida e volta':''})`,c.dsl],['Manutenção e pneus',c.man],['Pedágios',+S.c.ped||0],['Outros',+S.c.out||0],['Custo da viagem',c.tot]
+ ].map(([l,v])=>`<div><span>${l}</span><span>${brl(v)}</span></div>`).join(''):'<p class="note">Digite a distância no passo 1.</p>';
+ if(!km){$('two').innerHTML='';$('verdict').innerHTML='';$('opts').innerHTML='';return}
+ $('two').innerHTML=`<div class="box${a>=seu?' win':''}"><span>Mínimo da lei (ANTT)</span><b>${brl(a)}</b><small>${a>=seu?'É o que vale':'Abaixo do seu custo'}</small></div>
+ <div class="box${seu>a?' win':''}"><span>Seu mínimo</span><b>${brl(seu)}</b><small>Custo ${brl(c.tot)} + lucro ${brl(c.luc)}</small></div>`;
+ let v='';
+ if(!val)v=`<div class="verdict">Não aceite menos de <b>${brl(vale)}</b> nessa viagem. Digite no passo 3 quanto o cliente ofereceu.</div>`;
+ else if(val<a)v=`<div class="verdict r"><b>Abaixo da lei.</b> Faltam ${brl(a-val)} para o mínimo da ANTT${seu>a?` e ${brl(seu-val)} para o seu mínimo`:''}. Use a contraproposta abaixo.</div>`;
+ else if(val<c.tot)v=`<div class="verdict r"><b>Dentro da lei, mas dá prejuízo.</b> O valor nem cobre o custo da viagem (${brl(c.tot)}).</div>`;
+ else if(val<seu)v=`<div class="verdict a"><b>Dentro da lei, mas abaixo do lucro que você quer.</b> Sobram ${brl(val-c.tot)} (${brl((val-c.tot)/km)} por km). Dá para aceitar se não tiver coisa melhor, ou negociar.</div>`;
+ else v=`<div class="verdict v"><b>Vale a pena.</b> Lucro de ${brl(val-c.tot)}, ou ${brl((val-c.tot)/km)} por km rodado.</div>`;
+ $('verdict').innerHTML=v;
+ const just=up(Math.max(seu,a*1.08),10),neg=up(just*1.12,50);
+ OPTS=[
+  ['Mínimo da lei',up(a,10),'O menor valor que o cliente pode pagar sem risco de multa.',`Para essa viagem o mínimo da tabela da ANTT é ${brl(up(a,10))}. Abaixo disso o contratante fica sujeito a multa.`],
+  ['Justo',just,seu>a*1.08?'Cobre seu custo real e o lucro que você definiu.':'Um pouco acima da lei: dá margem para pedágio e imprevistos.',`Consigo fazer essa viagem por ${brl(just)}, que cobre o diesel, o pedágio e a volta do caminhão.`],
+  ['Para negociar',neg,'Comece por aqui e deixe espaço para baixar até o justo.',`Para essa viagem o valor fica em ${brl(neg)}. Se fechar hoje, consigo fazer um ajuste.`]
+ ];
+ const rec=val&&val>=just?-1:1;
+ $('opts').innerHTML=(val&&val>=neg?`<div class="verdict v" style="grid-column:1/-1">A oferta de ${brl(val)} já é melhor que as três opções: pode aceitar.</div>`:'')+OPTS.map(([t,x,d],i)=>`<div class="opt${i===rec?' rec':''}"><span>${t}${i===rec?' · recomendado':''}</span><b>${brl(x)}</b><p>${d}</p><button class="btn" data-o="${i}">Copiar mensagem</button><button class="btn p" data-use="${i}">Usar na proposta</button></div>`).join('');
+}
+
+const PF=[['pNum','num'],['pObs','obs'],['pCli','cli'],['pData','data'],['pOri','ori'],['pDes','des'],['pCarga','carga'],['pValor','valor'],['pPag','pag'],['pVal','val']];
+const hoje=()=>{const d=new Date();return d.toLocaleDateString('pt-BR')};
+const validade=()=>{const d=new Date();d.setDate(d.getDate()+(+S.p.val||3));return d.toLocaleDateString('pt-BR')};
+const pnum=()=>S.p.num||(()=>{const d=new Date();return String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')})();
+function proposta(){
+ const p=S.p,km=+S.km||0;
+ $('cNum').textContent=pnum();$('cEm').textContent=hoje();
+ $('cOri').textContent=p.ori||'Origem';$('cDes').textContent=p.des||'Destino';
+ $('cCli').textContent=p.cli||'—';
+ $('cData').textContent=p.data?p.data.split('-').reverse().join('/'):'A combinar';
+ $('cCarga').textContent=p.carga||'—';
+ $('cKm').textContent=km?km.toLocaleString('pt-BR')+' km':'—';
+ $('cVei').textContent=`Caminhão baú · ${tName()} (${S.e} eixos)`;
+ $('cPag').textContent=p.pag;
+ $('cValor').textContent=brl(+p.valor||0);
+ $('cValid').textContent='Até '+validade();
+ $('cPedT').textContent=p.pedInc?'Pedágio incluso':'Pedágio à parte';
+ const L=[p.pedInc?'Pedágios inclusos no valor.':'Pedágios cobrados à parte, conforme a rota.',p.seg?'Transporte acompanhado de CT-e e MDF-e.':'','Carga e descarga por conta do cliente.',`Proposta válida até ${validade()}; após essa data, valores sujeitos a revisão.`,p.obs||''].filter(Boolean);
+ const ul=$('cIncl');ul.innerHTML='';L.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
+}
+function propTxt(){
+ const p=S.p,km=+S.km||0;
+ return `*TRANSPORTES ORESTES* · Proposta de frete nº ${pnum()}\n\nRota: ${p.ori||'—'} → ${p.des||'—'}${km?` (${km.toLocaleString('pt-BR')} km)`:''}\nCliente: ${p.cli||'—'}\nCarga: ${p.carga||'—'}\nColeta: ${p.data?p.data.split('-').reverse().join('/'):'a combinar'}\nVeículo: ${tName()} (${S.e} eixos)\n\n*Valor: ${brl(+p.valor||0)}*\n${p.pedInc?'Pedágio incluso.':'Pedágio cobrado à parte.'}${p.seg?' Viagem com CT-e e MDF-e.':''}\nPagamento: ${p.pag}\nVálida até ${validade()}.\n\n(51) 9 9924 4180 · transportesorestes1@gmail.com`;
+}
+
+// Termômetro do teto do MEI (entrada manual; escala vai até 130% do teto)
+const ESC=1.3,pos=v=>Math.max(0,Math.min(100,v/(TETO*ESC)*100));
+const faixa=v=>v>TETO*1.2?'r':v>TETO?'r':v>TETO*.85?'a':'v';
+function mei(){
+ const now=new Date(),ano=now.getFullYear(),mes=now.getMonth(),fat=+S.fat||0,val=+S.v||0;
+ $('meiAno').textContent=ano;
+ if(document.activeElement!==$('meiFat'))$('meiFat').value=S.fat;
+ if(document.activeElement!==$('meiVal'))$('meiVal').value=S.v;
+ $('meiQuando').textContent=S.fatEm?`Atualizado em ${new Date(S.fatEm).toLocaleDateString('pt-BR')}. Atualize sempre que receber um frete.`:'';
+ if(S.fatEm&&new Date(S.fatEm).getFullYear()<ano)$('meiQuando').innerHTML='<span class="bad">Este valor é do ano passado.</span> No ano novo o faturamento recomeça do zero: digite o deste ano.';
+ const f=$('thF'),t=$('thT');
+ f.style.width=pos(fat)+'%';f.className='f '+(fat?faixa(fat):'');
+ t.style.left=pos(fat)+'%';t.style.width=val?(pos(fat+val)-pos(fat))+'%':'0';
+ $('thermo').setAttribute('aria-label',`Faturado ${brl(fat)} de ${brl(TETO)}`+(val?`; com esta viagem, ${brl(fat+val)}`:''));
+ const mesesRest=12-mes,resta=TETO-fat;
+ const decorrido=(mes+now.getDate()/new Date(ano,mes+1,0).getDate())/12;
+ if(!fat){light2('','Digite o faturamento','para ver quanto ainda cabe no ano');['meiPct','meiResta','meiMed','meiProj'].forEach(i=>$(i).textContent='—');$('meiAviso').innerHTML='';}
+ else{
+  const p=fat/TETO*100;
+  $('meiPct').textContent=p.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+  $('meiResta').textContent=resta>0?brl(resta):'Nada';$('meiResta').className=resta>0?'':'bad';
+  $('meiMedL').textContent=`Média por mês até dezembro (${mesesRest} ${mesesRest>1?'meses':'mês'})`;
+  $('meiMed').textContent=resta>0?brl(resta/mesesRest):'—';
+  const proj=fat/Math.max(decorrido,1/24);
+  $('meiProj').textContent=brl(proj);$('meiProj').className=proj>TETO?'bad':'';
+  if(fat>TETO*1.2){light2('r','Acima de 120% do teto',`Passou ${brl(fat-TETO*1.2)} do limite de ${brl(TETO*1.2)}`);
+   $('meiAviso').innerHTML=`<div class="verdict r"><b>O desenquadramento retroage a janeiro.</b> Os impostos do ano inteiro são recalculados como ME. Fale com o contador agora.</div>`}
+  else if(fat>TETO){light2('r','Passou do teto do MEI',`${brl(fat-TETO)} acima (${(p-100).toFixed(1).replace('.',',')}% de excesso)`);
+   $('meiAviso').innerHTML=`<div class="verdict r"><b>Ainda dentro dos 20%.</b> Paga DAS complementar sobre o excesso e vira ME em ${ano+1}. Até ${brl(TETO*1.2)} não retroage. Converse com o contador.</div>`}
+  else if(fat>TETO*.85){light2('a','Atenção: perto do teto',`Já usou ${p.toFixed(0)}%. Cabem ${brl(resta)}`);
+   $('meiAviso').innerHTML=`<div class="verdict a">Passou de 85% do teto. Dê preferência aos fretes que pagam mais por km e avise o contador.</div>`}
+  else{light2('v','Dentro do teto',`Usou ${p.toFixed(0)}%. Cabem ${brl(resta)}`);
+   $('meiAviso').innerHTML=proj>TETO?`<div class="verdict a">No ritmo atual, o ano fecha acima do teto. Fique de olho nos próximos meses.</div>`:''}
+ }
+ // Simulação da viagem
+ let s='';
+ if(!val)s='<p class="note">Digite o valor da viagem para simular.</p>';
+ else if(!fat)s='<p class="note">Digite acima quanto já faturou no ano.</p>';
+ else{
+  const af=fat+val,pa=(af/TETO*100).toFixed(0);
+  if(af>TETO*1.2)s=`<div class="verdict r"><b>Não cabe.</b> Com esta viagem você chega a ${brl(af)} (${pa}% do teto), acima de ${brl(TETO*1.2)}. O desenquadramento volta ao início do ano: fale com o contador antes de fechar.</div>`;
+  else if(af>TETO)s=`<div class="verdict r"><b>Passa do teto.</b> Com esta viagem você chega a ${brl(af)} (${pa}%). Até 20% acima, paga DAS complementar e vira ME no ano seguinte. Converse com o contador.</div>`;
+  else if(af>TETO*.85)s=`<div class="verdict a"><b>Cabe, mas fica perto do limite.</b> Depois dela você estará em ${pa}% do teto e sobram ${brl(TETO-af)}.</div>`;
+  else s=`<div class="verdict v"><b>Cabe tranquilo.</b> Depois dela você estará em ${pa}% do teto e sobram ${brl(TETO-af)} no ano.</div>`;
+  s+=`<p class="note">Lance nos documentos o valor real, ${brl(val)}, mesmo que fique apertado.</p>`;
+ }
+ $('meiSim').innerHTML=s;
+}
+function light2(c,t,s){$('meiLight').className='light '+c;$('meiLt').textContent=t;$('meiLs').textContent=s}
+[[.85,'85%'],[1,'100%'],[1.2,'120%']].forEach(([k,l])=>{const m=document.createElement('div');m.className='m';m.style.left=pos(TETO*k)+'%';m.innerHTML=`<span>${l}</span>`;$('thermo').appendChild(m)});
+
+function all(){simples();avancado();proposta();mei();save()}
+function showTab(t){S.tab=t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('simples').hidden=t!=='simples';$('avancado').hidden=t!=='avancado';$('pvBox').hidden=t!=='avancado';$('mei').hidden=t!=='mei';$('passos').hidden=t==='mei';save()}
+async function copy(txt,btn){const o=btn.textContent;try{await navigator.clipboard.writeText(txt);btn.textContent='Copiado!'}catch(e){btn.textContent='Selecione e copie'}setTimeout(()=>btn.textContent=o,1800)}
+
+// eventos
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+$('trucks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.e=b.dataset.e;trucks();all()});
+$('km').addEventListener('input',()=>{S.km=$('km').value;all()});
+$('val').addEventListener('input',()=>{S.v=$('val').value;all()});
+$('tips').addEventListener('input',e=>{const t=e.target;if(t.id==='nct'){S.nct=t.value;save();simples()}if(t.id==='fat'){S.fat=t.value;S.fatEm=Date.now();save();simples();mei()}});
+$('meiFat').addEventListener('input',()=>{S.fat=$('meiFat').value;S.fatEm=Date.now();all()});
+$('meiVal').addEventListener('input',()=>{S.v=$('meiVal').value;$('val').value=S.v;all()});
+$('tips').addEventListener('click',e=>{const id=e.target.dataset.copy;if(id)copy($(id).textContent,e.target)});
+[['cDiesel','diesel'],['cCons','cons'],['cMan','man'],['cLuc','luc'],['cPed','ped'],['cOut','out']].forEach(([id,k])=>{$(id).value=S.c[k];$(id).addEventListener('input',()=>{S.c[k]=$(id).value;all()})});
+$('cVolta').checked=!!S.c.volta;$('cVolta').onchange=()=>{S.c.volta=$('cVolta').checked;all()};
+$('opts').addEventListener('click',e=>{const t=e.target;if(t.dataset.o!=null){const o=OPTS[+t.dataset.o];copy(`Olá! ${o[3]} Fechamos? Transportes Orestes`,t)}if(t.dataset.use!=null){S.p.valor=String(OPTS[+t.dataset.use][1]);$('pValor').value=S.p.valor;all();$('card').scrollIntoView({behavior:'smooth',block:'start'})}});
+PF.forEach(([id,k])=>{$(id).value=S.p[k];$(id).addEventListener('input',()=>{S.p[k]=$(id).value;proposta();save()})});
+[['pPedInc','pedInc'],['pSeg','seg']].forEach(([id,k])=>{$(id).checked=!!S.p[k];$(id).onchange=()=>{S.p[k]=$(id).checked;proposta();save()}});
+$('pTxt').onclick=e=>copy(propTxt(),e.target);
+let h2c=null;
+const loadH2c=()=>h2c||(h2c=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';s.onload=()=>ok(window.html2canvas);s.onerror=no;document.head.appendChild(s)}));
+$('pImg').onclick=async()=>{
+ const note=$('pNote'),btn=$('pImg');btn.disabled=true;note.textContent='Gerando imagem…';
+ try{
+  const [h,dl]=await Promise.all([loadH2c(),(window.claude?claude.use('downloads'):Promise.resolve(null)).catch(()=>null)]);
+  const cv=await h($('card'),{scale:2,backgroundColor:'#ffffff',useCORS:true});
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  const nome=`Proposta ${(S.p.des||'frete').replace(/[^\p{L}\p{N} _-]/gu,'')}.png`;
+  let saved=false;
+  if(dl){try{await dl.save({filename:nome,data:blob});saved=true;note.textContent='Imagem salva.'}catch(err){if(err&&err.code==='declined')note.textContent='Download cancelado.'}}
+  if(!saved){const u=URL.createObjectURL(blob);$('pvImg').innerHTML='';const im=new Image();im.src=u;im.alt='Imagem da proposta';$('pvImg').appendChild(im);if(!note.textContent.startsWith('Download'))note.textContent='Toque e segure (ou clique com o botão direito) na imagem abaixo para salvar.'}
+ }catch(e){note.textContent='Não consegui gerar a imagem aqui. Tire um print da proposta acima.'}
+ btn.disabled=false;
+};
+$('tab').addEventListener('input',e=>{const t=e.target;if(!t.dataset.e)return;S.coef[t.dataset.e][+t.dataset.j]=+t.value||0;all()});
+$('rst').onclick=()=>{S.coef=JSON.parse(JSON.stringify(DEF));tab();all()};
+
+$('km').value=S.km;$('val').value=S.v;
+trucks();tab();showTab(S.tab||'simples');all();
+// PWA: registra o service worker (só funciona em https ou localhost)
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
