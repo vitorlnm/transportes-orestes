@@ -19,13 +19,13 @@ Piso da ANTT, custo real do caminhão, proposta com a marca da empresa e o teto 
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/tela-inicio.png" width="260" alt="Tela inicial com a foto do caminhão, o painel do teto do MEI e o atalho Esse frete vale?"></td>
-    <td align="center"><img src="docs/tela-frete.png" width="260" alt="Resultado do frete com velocímetro apontando para o verde"></td>
-    <td align="center"><img src="docs/tela-mei.png" width="260" alt="Teto do MEI com marcador mostrando quanto ainda cabe no ano"></td>
+    <td align="center"><img src="docs/tela-inicio.png" width="260" alt="Tela inicial com a foto do caminhão, a linha do teto do MEI e a lista de ações"></td>
+    <td align="center"><img src="docs/tela-frete.png" width="260" alt="Resultado do frete: bom frete, R$ 2.600,00"></td>
+    <td align="center"><img src="docs/tela-mei.png" width="260" alt="Teto do MEI mostrando quanto ainda cabe no ano"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Início</b> · o painel do dia</sub></td>
-    <td align="center"><sub><b>Esse frete vale?</b> · o velocímetro responde</sub></td>
+    <td align="center"><sub><b>Início</b> · tudo a um toque</sub></td>
+    <td align="center"><sub><b>Esse frete vale?</b> · a resposta em uma linha</sub></td>
     <td align="center"><sub><b>Teto do MEI</b> · quanto ainda cabe</sub></td>
   </tr>
 </table>
@@ -38,9 +38,9 @@ Piso da ANTT, custo real do caminhão, proposta com a marca da empresa e o teto 
 
 | | |
 |---|---|
-| 🛣️ **Esse frete vale?** | Três perguntas, uma por tela: km, caminhão e valor oferecido. O velocímetro aponta para o vermelho, o amarelo ou o verde e já traz a resposta pronta para mandar ao cliente pelo WhatsApp. |
-| 📄 **Proposta com a marca** | Cliente, cidades e valor. Sai uma proposta em azul-marinho e dourado, com a foto do caminhão, para baixar como imagem ou enviar como texto. |
-| ⛽ **Teto do MEI** | Você digita quanto já faturou no ano e o marcador mostra quanto ainda cabe, com alertas em 85%, 100% e 120% do limite. |
+| 🛣️ **Esse frete vale?** | Três perguntas, uma por tela: km, caminhão e valor oferecido. Um ponto vermelho, amarelo ou verde dá a resposta, que já vem a resposta pronta para mandar ao cliente pelo WhatsApp. |
+| 📄 **Proposta com a marca** | Cliente, cidades e valor. Sai uma proposta em azul-marinho e dourado (as cores da empresa), com a foto do caminhão, para baixar como imagem ou enviar como texto. |
+| ⛽ **Teto do MEI** | Você digita quanto já faturou no ano e o app mostra quanto ainda cabe, com alertas em 85%, 100% e 120% do limite. |
 | 🧮 **E se eu virar ME?** | Compara, com números, o imposto do ano como MEI e como ME no Simples Nacional, e calcula quanto subir no frete para ganhar o mesmo. |
 | ⚙️ **Meu caminhão** | Diesel, consumo, manutenção e lucro desejado. Preencha uma vez e o app avisa quando um frete não paga os seus gastos. |
 
