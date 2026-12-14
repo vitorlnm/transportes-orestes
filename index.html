@@ -167,6 +167,72 @@ table.antt td:first-child,table.antt th:first-child{text-align:left}
 table.antt input{font-size:15px;min-height:38px;padding:4px 6px;border-width:1px;border-radius:6px;text-align:right}
 .chk{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:600}
 .chk input{width:26px;min-height:26px;height:26px;flex:none}
+
+/* ===== identidade: azul-noite, dourado e instrumentos de painel ===== */
+:root{--bg:light-dark(#eef1f5,#0a111b);--card:light-dark(#fff,#121c29);--ink:light-dark(#142033,#eef2f7);--gr:light-dark(#5f6b7a,#8e9bad);--ln:light-dark(#dde3ea,#223044);--soft:light-dark(#f4f6f9,#182334);--sh:0 1px 2px rgba(10,20,35,.06),0 8px 24px rgba(10,20,35,.08)}
+body{font-family:Archivo,system-ui,sans-serif}
+main{padding-bottom:110px}
+h1,h2,.q,.card b,.tile b,.res h3,.meiBig b,.res b.v{font-family:Montserrat,Archivo,sans-serif}
+input,select{background:var(--card);border:1px solid var(--ln);box-shadow:inset 0 1px 2px rgba(0,0,0,.04)}
+input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,184,15,.25)}
+.btn{background:var(--card);border:1px solid var(--ln);border-radius:12px;font-weight:700;box-shadow:var(--sh)}
+.btn.p{background:linear-gradient(180deg,#2b4262,#1d2d44);border:0;color:#fff}
+.btn.g{background:var(--gold);border:0;color:#1a1400}
+.hero{min-height:300px;border-bottom:0}
+.hero::before{background:linear-gradient(180deg,rgba(10,17,27,.05) 0%,rgba(10,17,27,.35) 50%,rgba(10,17,27,.95) 100%)}
+.hero>div{padding-bottom:64px}
+.hero h1{font-size:32px;font-weight:800}
+/* painel do MEI sobre a foto */
+.painel{position:relative;z-index:2;margin:-48px 0 0;padding:16px 18px;border-radius:18px;background:linear-gradient(160deg,#22344d,#152236);color:#fff;display:flex;align-items:center;gap:16px;box-shadow:0 12px 30px rgba(10,20,35,.35);border:1px solid rgba(246,184,15,.25);cursor:pointer;width:100%;text-align:left}
+.painel svg.gg{flex:none;width:118px;height:74px}
+.painel small{display:block;font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--gold)}
+.painel b{display:block;font-family:Montserrat,sans-serif;font-size:24px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.painel span{font-size:13px;color:#b9c5d4}
+.sect{margin:26px 2px 10px;font-size:11px;font-weight:700;letter-spacing:.18em;color:var(--gr);text-transform:uppercase}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:132px;padding:16px;border:1px solid var(--ln);border-radius:18px;background:var(--card);box-shadow:var(--sh);text-align:left;cursor:pointer;transition:transform .12s}
+.tile:active{transform:scale(.97)}
+.tile .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:var(--soft);color:light-dark(#22344d,var(--gold))}
+.tile b{display:block;font-size:17px;font-weight:700;line-height:1.2}
+.tile span{display:block;font-size:13px;color:var(--gr);margin-top:2px}
+.tile.big{grid-column:1/-1;min-height:120px;flex-direction:row;align-items:center;background:linear-gradient(135deg,#f6b80f,#e9a400);border:0;color:#1a1400}
+.tile.big .ic{width:58px;height:58px;background:rgba(26,20,0,.12);color:#1a1400}
+.tile.big b{font-size:22px;font-weight:800}
+.tile.big span{color:#4a3b00}
+.tile.big>div{flex:1}
+/* barra de abas embaixo */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:light-dark(rgba(255,255,255,.92),rgba(12,19,30,.92));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--ln)}
+.tabbar>div{display:flex;width:100%;max-width:520px}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;border:0;background:none;color:var(--gr);font-size:12px;font-weight:700;cursor:pointer;border-radius:12px}
+.tabbar button[aria-current=page]{color:light-dark(#22344d,var(--gold))}
+.tabbar button[aria-current=page] svg{background:light-dark(rgba(34,52,77,.1),rgba(246,184,15,.14));border-radius:10px}
+.tabbar svg{padding:3px 14px;width:52px;height:30px;box-sizing:border-box}
+/* telas internas */
+.bar{background:light-dark(rgba(238,241,245,.92),rgba(10,17,27,.92));color:var(--ink);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--ln);padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px}
+.bar h2{font-size:20px;font-weight:800;padding-left:8px}
+.bar button{color:var(--ink)}
+.dots i.on{background:var(--gold)!important}
+.trucks button{background:var(--card);border-color:var(--ln);border-radius:14px;box-shadow:var(--sh)}
+.trucks button[aria-pressed=true]{background:linear-gradient(160deg,#22344d,#152236);border-color:var(--gold)}
+/* resultado com velocímetro */
+.res{background:var(--card);border:1px solid var(--ln);border-radius:20px;box-shadow:var(--sh);text-align:center;border-top-width:1px}
+.res .st{justify-content:center}
+.res svg.gg{display:block;width:240px;max-width:100%;height:auto;margin:4px auto 0}
+.res b.v{font-size:42px;font-weight:800;margin-top:2px}
+.res h3{font-size:17px;font-weight:600;color:var(--gr);margin-top:6px}
+.aviso{border-radius:12px;background:var(--card);box-shadow:var(--sh)}
+details.mais{background:var(--card);border:1px solid var(--ln);border-radius:16px;box-shadow:var(--sh)}
+details.mais>summary{padding:0 18px}
+details.mais>div{padding:0 18px 18px}
+/* MEI com marcador de tanque */
+.meiG{margin-top:18px;padding:18px 16px 20px;border-radius:20px;background:linear-gradient(160deg,#22344d,#152236);color:#fff;text-align:center;box-shadow:0 12px 30px rgba(10,20,35,.25)}
+.meiG svg.gg{display:block;width:250px;max-width:100%;height:auto;margin:0 auto}
+.meiG .meiBig{margin-top:0}
+.meiG .meiBig span{color:#b9c5d4}
+.meiG .meiBig b{color:#fff;font-weight:800}
+.meiG .pill.a{color:var(--gold)}
+.meiG .note{color:#8fa0b5}
+#card{border-radius:4px;box-shadow:var(--sh)}
 </style>
 </head>
 <body>
@@ -174,21 +240,21 @@ table.antt input{font-size:15px;min-height:38px;padding:4px 6px;border-width:1px
 
 <!-- INÍCIO -->
 <section id="s-inicio">
- <header class="hero"><div><p class="mk">TRANSPORTES ORESTES</p><h1>Olá, Adeildo.</h1><p class="sub">O que vamos fazer hoje?</p></div></header>
- <nav class="menu">
-  <button class="card" data-go="frete"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4.5l3.5 4v3h-8"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><div style="flex:1"><b>Esse frete vale?</b><span>Responda 3 perguntas e veja na hora</span></div><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-  <button class="card" data-go="proposta"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><div style="flex:1"><b>Fazer proposta</b><span>Com a marca da empresa, pronta para enviar</span></div><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-  <button class="card" data-go="mei"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><path d="M4 21h16"/></svg></span><div style="flex:1"><b>Teto do MEI</b><span id="homeMei">Quanto ainda posso faturar</span><span class="mini"><i id="homeBar" style="width:0"></i></span></div><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
- </nav>
- <div class="rodape">
-  <button class="btn" data-go="config"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg> Meu caminhão</button>
-  <button class="btn" id="abrirAjuda">Ajuda</button>
+ <header class="hero"><div><p class="mk">TRANSPORTES ORESTES</p><h1>Olá, Adeildo.</h1><p class="sub">Boa estrada hoje.</p></div></header>
+ <button class="painel" data-go="mei" aria-label="Teto do MEI"><svg class="gg" id="homeG" viewBox="0 0 200 124"></svg><div><small>TETO DO MEI</small><b id="homeResta">Toque para começar</b><span id="homeMei">Digite quanto já faturou no ano</span></div></button>
+ <p class="sect">O que vamos fazer</p>
+ <div class="tiles">
+  <button class="tile big" data-go="frete"><span class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4.5l3.5 4v3h-8"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><div><b>Esse frete vale?</b><span>3 perguntas e a resposta na hora</span></div></button>
+  <button class="tile" data-go="proposta"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><div><b>Fazer proposta</b><span>Com a sua marca</span></div></button>
+  <button class="tile" data-go="config"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span><div><b>Meu caminhão</b><span>Gastos e tabela</span></div></button>
+  <button class="tile" data-go="me"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><path d="M4 21h16"/></svg></span><div><b>E se eu virar ME?</b><span>Faça a conta</span></div></button>
+  <button class="tile" id="abrirAjuda"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></span><div><b>Como usar</b><span>Ajuda rápida</span></div></button>
  </div>
 </section>
 
 <!-- ESSE FRETE VALE? -->
 <section id="s-frete" hidden>
- <div class="bar"><button data-back>← Início</button><h2>Esse frete vale?</h2></div>
+ <div class="bar"><h2>Esse frete vale?</h2></div>
  <div id="wiz">
   <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
   <p class="note" id="passoTxt"></p>
@@ -210,7 +276,7 @@ table.antt input{font-size:15px;min-height:38px;padding:4px 6px;border-width:1px
 
 <!-- PROPOSTA -->
 <section id="s-proposta" hidden>
- <div class="bar"><button data-back>← Início</button><h2>Fazer proposta</h2></div>
+ <div class="bar"><h2>Fazer proposta</h2></div>
  <label for="pCli">Cliente</label><input id="pCli" placeholder="Nome do cliente">
  <label for="pOri">Saindo de</label><input id="pOri" placeholder="Cidade">
  <label for="pDes">Indo para</label><input id="pDes" placeholder="Cidade">
@@ -265,13 +331,14 @@ table.antt input{font-size:15px;min-height:38px;padding:4px 6px;border-width:1px
 
 <!-- TETO DO MEI -->
 <section id="s-mei" hidden>
- <div class="bar"><button data-back>← Início</button><h2>Teto do MEI</h2></div>
+ <div class="bar"><h2>Teto do MEI</h2></div>
  <label for="meiFat">Quanto já recebeu de fretes em <span id="meiAno"></span>?</label>
  <input id="meiFat" class="big" type="number" inputmode="decimal" min="0" step="0.01" placeholder="R$">
  <p class="note" id="meiQuando"></p>
+ <div class="meiG"><svg class="gg" id="meiGauge" viewBox="0 0 200 124" role="img"></svg>
  <div class="meiBig"><span>Ainda pode faturar este ano</span><b id="meiResta">—</b><span class="pill" id="meiPill" hidden></span></div>
- <div class="thermo" id="thermo" role="img"><div class="f" id="thF"></div></div>
- <p class="note" style="text-align:center;margin-top:4px">Limite do ano: R$ 251.600,00</p>
+ <p class="note" style="margin:6px 0 0">Limite do ano: R$ 251.600,00</p></div>
+ <div id="thermo" hidden><div id="thF"></div></div>
  <div id="meiAviso"></div>
  <details class="mais"><summary>Ver detalhes</summary><div>
   <div class="lin"><span>Já usado do limite</span><b id="meiPct">—</b></div>
@@ -282,11 +349,34 @@ table.antt input{font-size:15px;min-height:38px;padding:4px 6px;border-width:1px
   <input id="meiVal" type="number" inputmode="decimal" min="0" step="0.01" placeholder="R$">
   <div id="meiSim"></div>
  </div></details>
+ <button class="btn" data-go="me" style="margin-top:22px">E se eu virar ME? Ver a conta</button>
+</section>
+
+<!-- E SE EU VIRAR ME? -->
+<section id="s-me" hidden>
+ <div class="bar"><button data-back aria-label="Voltar">←</button><h2>E se eu virar ME?</h2></div>
+ <p class="note">Compare o imposto do ano como MEI e como ME, com o faturamento real. Assim a decisão vira um número.</p>
+ <label for="meFat">Quanto você fatura por ano (de verdade)?</label>
+ <input id="meFat" class="big" type="number" inputmode="decimal" min="0" step="100" placeholder="R$">
+ <p class="note" id="meFatDica"></p>
+
+ <div id="meRes"></div>
+
+ <details class="mais"><summary>Valores usados na conta</summary><div>
+  <label for="meDas">DAS do MEI caminhoneiro (R$ por mês)</label><input id="meDas" type="number" step="0.01" inputmode="decimal">
+  <p class="note">2026: 12% do salário mínimo de R$ 1.621 (R$ 194,52) + R$ 1 de ICMS.</p>
+  <label for="meCont">Contador, como ME (R$ por mês)</label><input id="meCont" type="number" step="10" inputmode="decimal">
+  <label for="mePro">INSS do pró-labore, como ME (R$ por mês)</label><input id="mePro" type="number" step="0.01" inputmode="decimal">
+  <p class="note">Como ME, o dono paga 11% de INSS sobre o pró-labore (aqui, sobre um salário mínimo). Peça ao contador os valores certos para você.</p>
+  <h4>Simples Nacional, Anexo III (transporte de cargas)</h4>
+  <table class="antt"><thead><tr><th>Faturamento em 12 meses até</th><th>Alíquota</th><th>Deduz</th></tr></thead><tbody id="meTab"></tbody></table>
+  <p class="note">LC 123/2006, Anexo III. No transporte intermunicipal e interestadual de cargas, o ISS sai e entra o ICMS, dentro do mesmo DAS. Estimativa: confirme com o contador.</p>
+ </div></details>
 </section>
 
 <!-- MEU CAMINHÃO -->
 <section id="s-config" hidden>
- <div class="bar"><button data-back>← Início</button><h2>Meu caminhão</h2></div>
+ <div class="bar"><button data-back aria-label="Voltar">←</button><h2>Meu caminhão</h2></div>
  <p class="note">Preencha uma vez. O app usa estes valores para saber se o frete cobre os seus gastos.</p>
  <label for="cDiesel">Preço do diesel (R$ por litro)</label><input id="cDiesel" type="number" step="0.01" inputmode="decimal">
  <label for="cCons">Quantos km faz por litro</label><input id="cCons" type="number" step="0.1" inputmode="decimal">
@@ -305,6 +395,12 @@ table.antt input{font-size:15px;min-height:38px;padding:4px 6px;border-width:1px
 </section>
 
 </main>
+<nav class="tabbar" aria-label="Navegação"><div>
+ <button data-go="inicio" data-tab="inicio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Início</button>
+ <button data-go="frete" data-tab="frete"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4.5l3.5 4v3h-8"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Frete</button>
+ <button data-go="proposta" data-tab="proposta"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Proposta</button>
+ <button data-go="mei" data-tab="mei"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><path d="M4 21h16"/></svg>Teto MEI</button>
+</div></nav>
 
 <dialog id="ajuda" aria-labelledby="ajudaT">
  <div class="top"><h2 id="ajudaT">Como usar</h2><button id="fecharAjuda">Fechar</button></div>
@@ -324,6 +420,8 @@ table.antt input{font-size:15px;min-height:38px;padding:4px 6px;border-width:1px
   <ul><li>Digite quanto já recebeu de fretes no ano. Atualize sempre que receber.</li><li>O número grande mostra quanto ainda pode faturar.</li><li><b>Passou de 85%:</b> avise o contador. <b>Passou de 100%:</b> paga um DAS a mais e vira ME no ano seguinte. <b>Passou de 120%:</b> vira ME desde janeiro.</li></ul>
   <h3>Meu caminhão</h3>
   <ul><li>Preencha uma vez o preço do diesel e quanto o caminhão faz por litro. Assim o app avisa quando um frete não paga os seus gastos.</li></ul>
+  <h3>E se eu virar ME?</h3>
+  <ul><li>Fica no fim da tela Teto do MEI. Digite quanto fatura de verdade no ano e veja quanto custaria virar ME e quanto subir no frete para ganhar o mesmo.</li></ul>
   <h3>Bom saber</h3>
   <ul><li>Tudo fica salvo só neste celular e funciona sem internet.</li><li>Nos CT-es, no CIOT e no MDF-e, lance sempre o <b>valor que recebeu de verdade</b>.</li></ul>
   <button class="btn p" id="fecharAjuda2" style="margin-top:22px">Entendi, vamos começar</button>
@@ -350,13 +448,26 @@ const antt=km=>{const[ccd,cc]=S.coef[S.e];return km?km*ccd+cc:0};
 function custo(km){const c=S.c,kmT=km*(c.volta?2:1),dsl=kmT/(+c.cons||1)*(+c.diesel||0),man=kmT*(+c.man||0),luc=km*(+c.luc||0),tot=dsl+man+(+c.ped||0)+(+c.out||0);return{kmT,dsl,man,luc,tot,min:tot+luc}}
 
 // ---------- navegação entre telas (o botão voltar do celular também funciona) ----------
-const TELAS=['inicio','frete','proposta','mei','config'];
-function rota(){const t=location.hash.slice(1);const at=TELAS.includes(t)?t:'inicio';TELAS.forEach(x=>$('s-'+x).hidden=x!==at);scrollTo(0,0);if(at==='inicio')home();if(at==='mei')mei();if(at==='proposta')proposta()}
+const TELAS=['inicio','frete','proposta','mei','config','me'];
+function rota(){const t=location.hash.slice(1);const at=TELAS.includes(t)?t:'inicio';TELAS.forEach(x=>$('s-'+x).hidden=x!==at);document.querySelectorAll('[data-tab]').forEach(b=>b.dataset.tab===at?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0);if(at==='inicio')home();if(at==='mei')mei();if(at==='me')meCalc();if(at==='proposta')proposta()}
 addEventListener('hashchange',rota);
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='frete')irPasso(1);location.hash=g.dataset.go}if(e.target.closest('[data-back]'))history.length>1&&location.hash?history.back():location.hash=''});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='frete')irPasso(1);location.hash=g.dataset.go==='inicio'?'':g.dataset.go}if(e.target.closest('[data-back]'))history.length>1&&location.hash?history.back():location.hash=''});
 
+
+// ---------- instrumentos (velocímetro e marcador) ----------
+function gauge(pos,zonas,cor){ // pos 0..1; zonas [[de,até,cor]]
+ const cx=100,cy=100,r=80,P=f=>{const a=Math.PI*(1+f);return[(cx+r*Math.cos(a)).toFixed(1),(cy+r*Math.sin(a)).toFixed(1)]};
+ const arc=(f0,f1,c,w)=>{const[a,b]=P(f0),[x,y]=P(f1);return`<path d="M${a} ${b}A${r} ${r} 0 0 1 ${x} ${y}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="butt"/>`};
+ const t=Math.PI*(1+Math.max(0,Math.min(1,pos))),nx=cx+(r-14)*Math.cos(t),ny=cy+(r-14)*Math.sin(t);
+ let ticks='';for(let i=0;i<=10;i++){const a=Math.PI*(1+i/10),r1=r-16,r2=r-(i%5?11:6);ticks+=`<line x1="${(cx+r1*Math.cos(a)).toFixed(1)}" y1="${(cy+r1*Math.sin(a)).toFixed(1)}" x2="${(cx+r2*Math.cos(a)).toFixed(1)}" y2="${(cy+r2*Math.sin(a)).toFixed(1)}" stroke="${cor}" stroke-opacity=".45" stroke-width="1.5"/>`}
+ return arc(0,1,'rgba(127,140,160,.18)',12)+zonas.map(([a,b,c])=>arc(a,b,c,12)).join('')+ticks+
+  `<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${cor}" stroke-width="3.5" stroke-linecap="round" style="transition:all .5s"/><circle cx="${cx}" cy="${cy}" r="7" fill="${cor}"/><circle cx="${cx}" cy="${cy}" r="2.5" fill="#f6b80f"/>`;
+}
+const ZF=[[0,.4,'#e4002b'],[.4,.48,'#f2b705'],[.48,1,'#2fbf6e']];
+const ZM=[[0,.654,'#2fbf6e'],[.654,.769,'#f2b705'],[.769,1,'#e4002b']];
+const posF=r=>r<1?r*.4:r<1.1?.4+(r-1)*.8:.48+(Math.min(r,2)-1.1)/.9*.52;
 // ---------- tela inicial ----------
-function home(){const fat=+S.fat||0,p=fat/TETO*100;$('homeBar').style.width=Math.min(100,p)+'%';$('homeBar').style.background=fat>TETO?'var(--red)':fat>TETO*.85?'var(--yel)':'var(--grn)';$('homeMei').textContent=fat?`Usado ${p.toFixed(0)}% · cabem ${brl(Math.max(0,TETO-fat))}`:'Quanto ainda posso faturar'}
+function home(){const fat=+S.fat||0,p=fat/TETO*100;$('homeG').innerHTML=gauge(fat/(TETO*1.3),ZM,'#fff');$('homeResta').textContent=fat?(fat<TETO?brl(TETO-fat):'Passou do limite'):'Toque para começar';$('homeMei').textContent=fat?`cabem este ano · ${p.toFixed(0)}% usado`:'Digite quanto já faturou no ano'}
 
 // ---------- esse frete vale? ----------
 let passo=1;
@@ -385,7 +496,7 @@ function resultado(){
  else{cls='v';tit='Bom frete';txt=`${((r-1)*100).toFixed(0)}% acima do mínimo. Pode fechar`;big=brl(val);propVal=val;
   msg=`Olá! Fechado: a viagem de ${km.toLocaleString('pt-BR')} km fica por ${brl(val)}. Transportes Orestes`}
  $('res').className='res '+cls;
- $('res').innerHTML=`<div class="st"><i></i>${tit}</div><h3>${txt}</h3><b class="v">${big}</b>`;
+ $('res').innerHTML=`<svg class="gg" viewBox="0 0 200 124" role="img" aria-label="${tit}">${gauge(posF(r),ZF,getComputedStyle(document.body).color)}</svg><div class="st"><i></i>${tit}</div><h3>${txt}</h3><b class="v">${big}</b>`;
  $('resZap').href=zap(msg);
  $('resProp').onclick=()=>{S.p.valor=String(propVal);save();location.hash='proposta'};
  // um único aviso extra, só quando importa
@@ -482,7 +593,7 @@ function mei(){
  if(document.activeElement!==$('meiFat'))$('meiFat').value=S.fat;
  if(document.activeElement!==$('meiVal'))$('meiVal').value=S.v;
  $('meiQuando').innerHTML=S.fatEm?(new Date(S.fatEm).getFullYear()<ano?'<span class="bad">Este valor é do ano passado.</span> No ano novo recomeça do zero: digite o deste ano.':`Atualizado em ${new Date(S.fatEm).toLocaleDateString('pt-BR')}.`):'';
- $('thF').style.width=pos(fat)+'%';$('thF').className='f '+faixa(fat);
+ $('meiGauge').innerHTML=gauge(fat/(TETO*1.3),ZM,'#fff');$('meiGauge').setAttribute('aria-label',`Faturado ${brl(fat)} de ${brl(TETO)}`);$('thF').style.width=pos(fat)+'%';$('thF').className='f '+faixa(fat);
  $('thermo').setAttribute('aria-label',`Faturado ${brl(fat)} de ${brl(TETO)}`);
  const resta=TETO-fat,mesesRest=12-mes,p=fat/TETO*100,pill=$('meiPill');
  $('meiResta').textContent=fat?(resta>0?brl(resta):'Nada'):'—';$('meiResta').className=fat&&resta<=0?'bad':'';
@@ -509,6 +620,43 @@ function mei(){
 }
 $('meiFat').addEventListener('input',()=>{S.fat=$('meiFat').value;S.fatEm=Date.now();save();mei()});
 $('meiVal').addEventListener('input',()=>{S.v=$('meiVal').value;$('val').value=S.v;save();mei()});
+
+// ---------- e se eu virar ME? ----------
+// Anexo III da LC 123/2006 (redação da LC 155/2016): [até, alíquota nominal, parcela a deduzir]
+const ANEXO3=[[180000,.06,0],[360000,.112,9360],[720000,.135,17640],[1800000,.16,35640],[3600000,.21,125640],[4800000,.33,648000]];
+const ME0={fat:'',das:195.52,cont:400,pro:178.31};
+S.me={...ME0,...(S.me||{})};
+const efetiva=f=>{const x=ANEXO3.find(l=>f<=l[0])||ANEXO3[5];return f>0?Math.max(0,(f*x[1]-x[2])/f):0};
+$('meTab').innerHTML=ANEXO3.map(([a,n,d])=>`<tr><td>${brl(a)}</td><td>${(n*100).toLocaleString('pt-BR')}%</td><td>${brl(d)}</td></tr>`).join('');
+function meCalc(){
+ const m=S.me,now=new Date();
+ // sugestão: o ritmo do ano, a partir do faturado digitado no Teto do MEI
+ const fatAno=+S.fat||0,dec=(now.getMonth()+now.getDate()/new Date(now.getFullYear(),now.getMonth()+1,0).getDate())/12;
+ $('meFatDica').textContent=fatAno?`No ritmo do que você digitou no Teto do MEI, o ano fecha em ${brl(fatAno/Math.max(dec,1/24))}. Some o que recebeu e não entrou nos CT-es.`:'Inclua tudo o que recebe: Pix, dinheiro e boleto.';
+ [['meFat','fat'],['meDas','das'],['meCont','cont'],['mePro','pro']].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=m[k]});
+ const F=+m.fat||0;
+ if(!F){$('meRes').innerHTML='';return}
+ const das=(+m.das||0)*12,fixME=((+m.cont||0)+(+m.pro||0))*12,ef=efetiva(F),simples=F*ef;
+ let mei,meiTxt;
+ if(F<=TETO){mei=das;meiTxt='DAS fixo, 12 meses'}
+ else if(F<=TETO*1.2){mei=das+(F-TETO)*ef;meiTxt=`DAS fixo + imposto sobre os ${brl(F-TETO)} de excesso. Vira ME no ano seguinte.`}
+ else{mei=null;meiTxt='Acima de 120% do limite: o MEI não vale para o ano. A conta é a de ME desde janeiro.'}
+ const me=simples+fixME,dif=mei==null?null:me-mei;
+ const pct=dif!=null&&dif>0?dif/F*100:0;
+ const ex=+S.v||2000;
+ $('meRes').innerHTML=`
+  <div class="res" style="border-top-color:var(--navy)">
+   <div class="st" style="color:inherit"><i style="background:var(--gold)"></i>Imposto e custos no ano</div>
+   <div class="lin" style="margin-top:12px"><span>Como MEI</span><b>${mei==null?'Não cabe':brl(mei)}</b></div>
+   <p class="note" style="margin:0 0 6px">${meiTxt}</p>
+   <div class="lin"><span>Como ME (Simples)</span><b>${brl(me)}</b></div>
+   <p class="note" style="margin:0">Simples ${(ef*100).toLocaleString('pt-BR',{maximumFractionDigits:2})}% sobre ${brl(F)} = ${brl(simples)}, mais contador e INSS do pró-labore (${brl(fixME)}).</p>
+   ${dif!=null?`<h3 style="margin-top:18px">Virar ME custaria a mais</h3><b class="v">${brl(Math.max(0,dif))}<small style="font-size:18px;font-weight:600;color:var(--gr)"> por ano</small></b><p>Cerca de ${brl(Math.max(0,dif)/12)} por mês.</p>`:''}
+  </div>
+  ${pct>0?`<div class="aviso v"><b>Para ganhar o mesmo, cobre ${pct.toLocaleString('pt-BR',{maximumFractionDigits:1})}% a mais nos fretes.</b> Num frete de ${brl(ex)}, seriam ${brl(ex*pct/100)} a mais.</div>`:''}
+  <div class="aviso">Lembre: esconder parte do faturamento para continuar MEI pode sair muito mais caro, com imposto atrasado, juros, multa de 75% ou mais e perda do MEI desde janeiro. Leve esta conta ao contador.</div>`;
+}
+[['meFat','fat'],['meDas','das'],['meCont','cont'],['mePro','pro']].forEach(([id,k])=>$(id).addEventListener('input',()=>{S.me[k]=$(id).value;save();meCalc()}));
 
 // ---------- meu caminhão ----------
 function tab(){$('tab').innerHTML=Object.entries(S.coef).map(([e,[a,b]])=>`<tr><td>${e}</td><td><input type="number" step="0.0001" data-e="${e}" data-j="0" value="${a}" aria-label="R$/km ${e} eixos"></td><td><input type="number" step="0.01" data-e="${e}" data-j="1" value="${b}" aria-label="Carga e descarga ${e} eixos"></td></tr>`).join('')}
