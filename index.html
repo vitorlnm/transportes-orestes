@@ -229,7 +229,7 @@ table.antt input{font-size:15px;min-height:40px;padding:4px 8px;border-radius:8p
   <div class="prog" aria-hidden="true"><i id="progI"></i></div>
   <p class="passo" id="passoTxt"></p>
   <div data-p="1"><label class="q" for="km">Quantos km tem a viagem?</label><div class="campo suf big"><input id="km" inputmode="numeric" placeholder="380" autocomplete="off"><span class="suf">km</span></div><p class="note">Só a ida, com a carga.</p>
-  <label class="chk"><input type="checkbox" id="rv"> <span>Contrato obriga voltar vazio<small style="display:block;font-size:13px;font-weight:400;color:var(--gr)">Contêiner ou frota dedicada. Soma a volta no mínimo.</small></span></label></div>
+  <label class="chk"><input type="checkbox" id="rv"> <span>Cobrar também a volta vazia<small style="display:block;font-size:13px;font-weight:400;color:var(--gr)">Marque só quando o caminhão é obrigado a voltar sem carga, como no frete de contêiner.</small></span></label></div>
   <div data-p="2"><p class="q" id="tq">Qual caminhão?</p><div class="trucks" role="group" aria-labelledby="tq" id="trucks"></div></div>
   <div data-p="3"><label class="q" for="val">Quanto vão pagar?</label><div class="campo pre big"><span class="pre">R$</span><input id="val" inputmode="decimal" placeholder="0" autocomplete="off"></div></div>
   <button class="btn p cta" id="prox">Continuar</button>
@@ -377,7 +377,7 @@ table.antt input{font-size:15px;min-height:40px;padding:4px 8px;border-radius:8p
  <div class="in">
   <p>Na tela inicial, digite quanto já faturou no ano e toque em <b>Calcular um frete</b>. As outras opções ficam logo abaixo.</p>
   <h3>Esse frete vale?</h3>
-  <ul><li>Responda 3 perguntas: os <b>km</b> (só a ida), o <b>caminhão</b> e quanto vão <b>pagar</b>.</li><li>Se o contrato obriga voltar vazio (contêiner ou frota dedicada), marque a opção na pergunta dos km: o mínimo soma a volta.</li><li>Aparece uma cor:</li></ul>
+  <ul><li>Responda 3 perguntas: os <b>km</b> (só a ida), o <b>caminhão</b> e quanto vão <b>pagar</b>.</li><li><b>Cobrar também a volta vazia:</b> marque só quando o caminhão é obrigado a voltar sem carga, como no frete de contêiner. O mínimo passa a somar a volta.</li><li>Aparece uma cor:</li></ul>
   <div class="cores">
    <span style="border-color:var(--red)">Vermelho: abaixo do mínimo da lei. Peça mais.</span>
    <span style="border-color:var(--yel)">Amarelo: no limite. Pense bem.</span>
@@ -463,7 +463,7 @@ function resultado(){
  const km=+S.km||0,val=+S.v||0,[ccd,cc]=S.coef[S.e],min=antt(km),tn=tName(),c=custo(km),r=val/min,pede=Math.ceil(min);
  let cls,tit,txt,big,msg,propVal;
  if(r<0.999){cls='r';tit='Abaixo do mínimo';txt='Peça pelo menos';big=brl(pede);propVal=pede;
-  msg=`Olá! Para essa viagem de ${km.toLocaleString('pt-BR')} km com ${tn.toLowerCase()} (${S.e} eixos), o frete mínimo da tabela da ANTT é ${brl(min)}${S.rv?', já com a volta vazia obrigatória':''}. Consigo fazer por ${brl(pede)}. Fechamos? Transportes Orestes`}
+  msg=`Olá! Para essa viagem de ${km.toLocaleString('pt-BR')} km com ${tn.toLowerCase()} (${S.e} eixos), o frete mínimo da tabela da ANTT é ${brl(min)}${S.rv?', já com a volta vazia':''}. Consigo fazer por ${brl(pede)}. Fechamos? Transportes Orestes`}
  else if(r<1.1){cls='a';tit='No limite';txt='Está na lei, mas com pouca margem';big=brl(val);propVal=val;
   msg=`Olá! Fechado: a viagem de ${km.toLocaleString('pt-BR')} km fica por ${brl(val)}. Transportes Orestes`}
  else{cls='v';tit='Bom frete';txt=`${((r-1)*100).toFixed(0)}% acima do mínimo. Pode fechar`;big=brl(val);propVal=val;
@@ -494,7 +494,7 @@ function resultado(){
   <div class="lin"><span>Mínimo da ANTT</span><b>${brl(a)}</b></div>
   <div class="lin"><span>Oferecido</span><b>${brl(val)}</b></div>
   <div class="lin"><span>Diferença</span><b class="${val<a?'bad':'ok'}">${val>=a?'+':'−'}${brl(Math.abs(val-a))}</b></div>
-  <p class="note">${km.toLocaleString('pt-BR')} km × ${ccd.toLocaleString('pt-BR',{minimumFractionDigits:4})} + ${brl(cc)} de carga e descarga (${tn})${S.rv?` + volta vazia obrigatória: ${km.toLocaleString('pt-BR')} km × 92% de ${ccd.toLocaleString('pt-BR',{minimumFractionDigits:4})} = ${brl(volta(km))}`:''}. Pedágio é cobrado à parte e não entra no mínimo.</p>
+  <p class="note">${km.toLocaleString('pt-BR')} km × ${ccd.toLocaleString('pt-BR',{minimumFractionDigits:4})} + ${brl(cc)} de carga e descarga (${tn})${S.rv?` + volta vazia: ${km.toLocaleString('pt-BR')} km × 92% de ${ccd.toLocaleString('pt-BR',{minimumFractionDigits:4})} = ${brl(volta(km))}`:''}. Pedágio é cobrado à parte e não entra no mínimo.</p>
   <h4>Seus gastos (de Meu caminhão)</h4>
   <div class="lin"><span>Diesel (${c.kmT.toLocaleString('pt-BR')} km${S.c.volta?', ida e volta':''})</span><span>${brl(c.dsl)}</span></div>
   <div class="lin"><span>Manutenção e pneus</span><span>${brl(c.man)}</span></div>
