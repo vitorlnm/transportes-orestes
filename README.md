@@ -19,7 +19,7 @@ Piso da ANTT, custo real do caminhão, proposta com a marca da empresa e o teto 
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/tela-inicio.png" width="260" alt="Tela inicial com a foto do caminhão, o campo de faturamento do MEI e a lista de ações"></td>
+    <td align="center"><img src="docs/tela-inicio.png" width="260" alt="Tela inicial com a foto do caminhão, o campo de faturamento do MEI, o botão Calcular um frete e as outras opções"></td>
     <td align="center"><img src="docs/tela-frete.png" width="260" alt="Resultado do frete: bom frete, R$ 2.600,00 divididos em 2 CT-es de R$ 1.300,00"></td>
     <td align="center"><img src="docs/tela-mei.png" width="260" alt="Teto do MEI mostrando quanto ainda cabe no ano"></td>
   </tr>
