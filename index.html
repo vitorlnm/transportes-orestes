@@ -38,7 +38,7 @@ input::placeholder{color:#b3b8c0}
 .big input,input.big{min-height:64px;font-size:28px;font-weight:600}
 .big>span{font-size:22px}
 .chk{display:flex;gap:12px;align-items:center;min-height:52px;margin:10px 0 0;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--ln);font-size:16px;font-weight:500;color:var(--ink)}
-.chk input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--navy);box-shadow:none}
+.chk{padding-top:10px;padding-bottom:10px}.chk input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--navy);box-shadow:none}
 /* botões */
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-top:10px;padding:0 18px;border:1px solid var(--ln);border-radius:14px;background:var(--card);color:var(--navy);font-size:16px;font-weight:600;text-decoration:none;cursor:pointer;transition:transform .1s,background .15s}
 .btn:active{transform:scale(.98)}
@@ -228,7 +228,8 @@ table.antt input{font-size:15px;min-height:40px;padding:4px 8px;border-radius:8p
  <div id="wiz">
   <div class="prog" aria-hidden="true"><i id="progI"></i></div>
   <p class="passo" id="passoTxt"></p>
-  <div data-p="1"><label class="q" for="km">Quantos km tem a viagem?</label><div class="campo suf big"><input id="km" inputmode="numeric" placeholder="380" autocomplete="off"><span class="suf">km</span></div><p class="note">Só a ida, com a carga.</p></div>
+  <div data-p="1"><label class="q" for="km">Quantos km tem a viagem?</label><div class="campo suf big"><input id="km" inputmode="numeric" placeholder="380" autocomplete="off"><span class="suf">km</span></div><p class="note">Só a ida, com a carga.</p>
+  <label class="chk"><input type="checkbox" id="rv"> <span>Contrato obriga voltar vazio<small style="display:block;font-size:13px;font-weight:400;color:var(--gr)">Contêiner ou frota dedicada. Soma a volta no mínimo.</small></span></label></div>
   <div data-p="2"><p class="q" id="tq">Qual caminhão?</p><div class="trucks" role="group" aria-labelledby="tq" id="trucks"></div></div>
   <div data-p="3"><label class="q" for="val">Quanto vão pagar?</label><div class="campo pre big"><span class="pre">R$</span><input id="val" inputmode="decimal" placeholder="0" autocomplete="off"></div></div>
   <button class="btn p cta" id="prox">Continuar</button>
@@ -376,7 +377,7 @@ table.antt input{font-size:15px;min-height:40px;padding:4px 8px;border-radius:8p
  <div class="in">
   <p>Na tela inicial, digite quanto já faturou no ano e toque em <b>Calcular um frete</b>. As outras opções ficam logo abaixo.</p>
   <h3>Esse frete vale?</h3>
-  <ul><li>Responda 3 perguntas: os <b>km</b>, o <b>caminhão</b> e quanto vão <b>pagar</b>.</li><li>Aparece uma cor:</li></ul>
+  <ul><li>Responda 3 perguntas: os <b>km</b> (só a ida), o <b>caminhão</b> e quanto vão <b>pagar</b>.</li><li>Se o contrato obriga voltar vazio (contêiner ou frota dedicada), marque a opção na pergunta dos km: o mínimo soma a volta.</li><li>Aparece uma cor:</li></ul>
   <div class="cores">
    <span style="border-color:var(--red)">Vermelho: abaixo do mínimo da lei. Peça mais.</span>
    <span style="border-color:var(--yel)">Amarelo: no limite. Pense bem.</span>
@@ -425,7 +426,9 @@ let S={e:'2',coef:JSON.parse(JSON.stringify(DEF)),fat:'',nct:1,km:'',v:'',c:{...
 try{const s=JSON.parse(localStorage.getItem('frete-minimo-v3'))||JSON.parse(localStorage.getItem('frete-minimo-v2'));if(s&&s.coef)S={...S,...s,c:{...C0,...(s.c||{})},p:{...P0,...(s.p||{})}}}catch(e){}
 const save=()=>{try{localStorage.setItem('frete-minimo-v3',JSON.stringify(S))}catch(e){}};
 const tName=()=>TRUCKS.find(t=>t[0]==S.e)[1];
-const antt=km=>{const[ccd,cc]=S.coef[S.e];return km?km*ccd+cc:0};
+// Res. ANTT 5.867/2020, art. 3º, §§ 4º e 6º: volta vazia obrigatória = 92% do CCD × km da volta (aqui, igual à ida)
+const RV=.92,volta=km=>S.rv&&km?RV*S.coef[S.e][0]*km:0;
+const antt=km=>{const[ccd,cc]=S.coef[S.e];return km?km*ccd+cc+volta(km):0};
 function custo(km){const c=S.c,kmT=km*(c.volta?2:1),dsl=kmT/(+c.cons||1)*(+c.diesel||0),man=kmT*(+c.man||0),luc=km*(+c.luc||0),tot=dsl+man+(+c.ped||0)+(+c.out||0);return{kmT,dsl,man,luc,tot,min:tot+luc}}
 
 // ---------- navegação entre telas (o botão voltar do celular também funciona) ----------
@@ -460,7 +463,7 @@ function resultado(){
  const km=+S.km||0,val=+S.v||0,[ccd,cc]=S.coef[S.e],min=antt(km),tn=tName(),c=custo(km),r=val/min,pede=Math.ceil(min);
  let cls,tit,txt,big,msg,propVal;
  if(r<0.999){cls='r';tit='Abaixo do mínimo';txt='Peça pelo menos';big=brl(pede);propVal=pede;
-  msg=`Olá! Para essa viagem de ${km.toLocaleString('pt-BR')} km com ${tn.toLowerCase()} (${S.e} eixos), o frete mínimo da tabela da ANTT é ${brl(min)}. Consigo fazer por ${brl(pede)}. Fechamos? Transportes Orestes`}
+  msg=`Olá! Para essa viagem de ${km.toLocaleString('pt-BR')} km com ${tn.toLowerCase()} (${S.e} eixos), o frete mínimo da tabela da ANTT é ${brl(min)}${S.rv?', já com a volta vazia obrigatória':''}. Consigo fazer por ${brl(pede)}. Fechamos? Transportes Orestes`}
  else if(r<1.1){cls='a';tit='No limite';txt='Está na lei, mas com pouca margem';big=brl(val);propVal=val;
   msg=`Olá! Fechado: a viagem de ${km.toLocaleString('pt-BR')} km fica por ${brl(val)}. Transportes Orestes`}
  else{cls='v';tit='Bom frete';txt=`${((r-1)*100).toFixed(0)}% acima do mínimo. Pode fechar`;big=brl(val);propVal=val;
@@ -491,7 +494,7 @@ function resultado(){
   <div class="lin"><span>Mínimo da ANTT</span><b>${brl(a)}</b></div>
   <div class="lin"><span>Oferecido</span><b>${brl(val)}</b></div>
   <div class="lin"><span>Diferença</span><b class="${val<a?'bad':'ok'}">${val>=a?'+':'−'}${brl(Math.abs(val-a))}</b></div>
-  <p class="note">${km.toLocaleString('pt-BR')} km × ${ccd.toLocaleString('pt-BR',{minimumFractionDigits:4})} + ${brl(cc)} de carga e descarga (${tn}). Pedágio é cobrado à parte e não entra no mínimo.</p>
+  <p class="note">${km.toLocaleString('pt-BR')} km × ${ccd.toLocaleString('pt-BR',{minimumFractionDigits:4})} + ${brl(cc)} de carga e descarga (${tn})${S.rv?` + volta vazia obrigatória: ${km.toLocaleString('pt-BR')} km × 92% de ${ccd.toLocaleString('pt-BR',{minimumFractionDigits:4})} = ${brl(volta(km))}`:''}. Pedágio é cobrado à parte e não entra no mínimo.</p>
   <h4>Seus gastos (de Meu caminhão)</h4>
   <div class="lin"><span>Diesel (${c.kmT.toLocaleString('pt-BR')} km${S.c.volta?', ida e volta':''})</span><span>${brl(c.dsl)}</span></div>
   <div class="lin"><span>Manutenção e pneus</span><span>${brl(c.man)}</span></div>
@@ -505,6 +508,7 @@ $('detalhes').addEventListener('click',e=>{const u=e.target.dataset.use;if(u!=nu
 $('cte').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;S.nct=Math.max(1,Math.min(50,(Math.floor(+S.nct||1))+(+b.dataset.n)));save();resultado()});
 
 $('km').addEventListener('input',()=>{S.km=$('km').value;save();podeIr()});
+$('rv').checked=!!S.rv;$('rv').onchange=()=>{S.rv=$('rv').checked;save()};
 $('val').addEventListener('input',()=>{S.v=$('val').value;save();podeIr()});
 [$('km'),$('val')].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('prox').disabled)$('prox').click()}));
 $('trucks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.e=b.dataset.e;save();trucks();setTimeout(()=>irPasso(3),180)});

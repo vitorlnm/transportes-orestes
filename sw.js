@@ -1,6 +1,6 @@
 // Service worker do Frete mínimo: deixa o app abrir sem internet.
 // Ao mudar qualquer arquivo do app, aumente a versão para o celular baixar a nova.
-const VERSAO = 'frete-minimo-v12';
+const VERSAO = 'frete-minimo-v13';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './caminhao.jpg',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
